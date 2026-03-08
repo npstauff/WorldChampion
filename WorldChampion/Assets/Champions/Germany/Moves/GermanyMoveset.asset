@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d4af84a16575f946868c49e3253e632, type: 3}
+  m_Name: GermanyMoveset
+  m_EditorClassIdentifier: Assembly-CSharp::Moveset
+  openers:
+  - {fileID: 11400000, guid: 7794cd4f7c7f4fc41904a689b7fcbbde, type: 2}
+  - {fileID: 11400000, guid: 56126b369dec71441b29793a68fd0657, type: 2}
+  - {fileID: 11400000, guid: cdd3db48cb015134d94a228193aff9ad, type: 2}
+  parryCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
+  dodgeCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}

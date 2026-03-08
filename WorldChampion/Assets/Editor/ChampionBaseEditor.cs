@@ -1,0 +1,39 @@
+using UnityEditor;
+using UnityEngine;
+
+[CustomEditor(typeof(ChampionBase), editorForChildClasses:true)]
+public class ChampionBaseEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        base.OnInspectorGUI();
+
+        ChampionBase champion = (ChampionBase)target;
+
+        EditorGUILayout.Space();
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField("Current State", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(champion.currentState.ToString());
+
+        EditorGUILayout.LabelField("Time Remaining on Action Timer", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(champion.actionTimer.TimeInMillisecondsRemaining.ToString());
+        EditorGUILayout.Slider(champion.actionTimer.TimeInMillisecondsRemaining, 0, champion.actionTimer.totalMilliseconds);
+
+        EditorGUILayout.LabelField("Current Move", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(champion.CurrentMove != null ? champion.CurrentMove.ToString() : "None");
+
+        EditorGUILayout.LabelField("Available Moves", EditorStyles.boldLabel);
+        foreach (MoveData move in champion.AvailableMoves)
+        {
+            if(GUILayout.Button(move.moveName))
+            {
+                champion.OnMovePerformed(move.moveType);
+            }
+        }
+        if(champion.AvailableMoves.Count == 0)
+        {
+            EditorGUILayout.LabelField("None");
+        }
+        EditorGUILayout.EndVertical();
+    }
+}

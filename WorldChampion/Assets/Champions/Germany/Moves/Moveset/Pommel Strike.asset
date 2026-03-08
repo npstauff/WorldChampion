@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a2e60fff3f8a7d4f9ce6925e71778d5, type: 3}
+  m_Name: Pommel Strike
+  m_EditorClassIdentifier: Assembly-CSharp::MoveData
+  moveName: Pommel Strike
+  moveDescription: Bash the enemy with the hilt of your dagger
+  moveID: pommel_strike
+  moveType: 2
+  damage: 0
+  timeToComplete: 550
+  staminaCost: 12
+  knockback: 0
+  properties: 
+  hyperArmorActiveFramesStart: 0
+  isStanceBreak: 0
+  chainCondition: 1
+  followUpOptions:
+  - {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
+  - {fileID: 11400000, guid: 27d52d17a12efe84e9f511ed0f00ea1b, type: 2}
+  hasVoiceline: 0
+  voicelines: []
+  voicelineChance: 0
+  animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
+  hitFrameStart: 70

@@ -1,0 +1,22 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "ChampionData", menuName = "Scriptable Objects/ChampionData")]
+public class ChampionData : ScriptableObject
+{
+    public string championName;
+    public string championDescription;
+    public ChampionClass championClass;
+    public AnimationClip hitstunAnimation;
+    public AnimationClip dodgeAnimation;
+
+    public int health = 100;
+    public int stamina = 100;
+    public int dodgeLength = 500; // In milliseconds
+
+    public int dodgeWindow = 300;
+    public int perfectDodgeWindow = 150;
+
+    public int counterWindow = 200; //The time after a successful parry during which the champion can perform a counterattack, in milliseconds
+    public int parryWindow = 300; //The time before an incoming attack during which the champion can perform a parry, in milliseconds
+    public int perfectParryWindow = 150; //The time before an incoming attack during which the champion can perform a perfect parry, in milliseconds
+}
