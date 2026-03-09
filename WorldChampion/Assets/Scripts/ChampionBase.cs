@@ -45,7 +45,15 @@ public enum ParryType
 
 public abstract class ChampionBase : MonoBehaviour
 {
-    public const int PARRY_LENGTH = 1500;
+    
+
+    public VFXManager VFXManager
+    {
+        get
+        {
+            return FindAnyObjectByType<VFXManager>();
+        }
+    }
 
     [Header("Champion Info")]
     public ChampionData championData;
@@ -140,9 +148,9 @@ public abstract class ChampionBase : MonoBehaviour
             }
             moveDirection.y = 0;
             transform.Translate(moveDirection * speed * Time.deltaTime);
-            
+            modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
         }
-        modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+        
         
         healthSlider.value = currentHealth;
         staminaSlider.value = currentStamina;
@@ -213,6 +221,7 @@ public abstract class ChampionBase : MonoBehaviour
         {
             DoParryAnim(type, opponent);
             opponent.DoParriedAnim(type);
+            VFXManager.ParryReaction(type);
         }
     }
 
@@ -220,7 +229,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         modelAnimator.SetTrigger("StartParry");
         SetCurrentState(ChampionState.Parry);
-        actionTimer.RunTimer(PARRY_LENGTH, () =>
+        actionTimer.RunTimer(VFXManager.PARRY_LENGTH, () =>
         {
             modelAnimator.SetTrigger("EndParry");
             if(type == ParryType.Perfect)
@@ -228,7 +237,7 @@ public abstract class ChampionBase : MonoBehaviour
                 SetCurrentState(ChampionState.Recovery);
                 _availableMoves.Clear();
                 _availableMoves.Add(Instantiate(moveset.parryCounter));
-                actionTimer.RunTimer(championData.counterWindow, () =>
+                actionTimer.RunTimer(moveset.parryCounter.timeToComplete, () =>
                 {
                     ResetToIdle();
                 });
@@ -248,7 +257,7 @@ public abstract class ChampionBase : MonoBehaviour
         modelAnimator.speed = 0f;
         PlayCurrentMoveAnimation(0.95f);
         SetCurrentState(ChampionState.Parry);
-        actionTimer.RunTimer(PARRY_LENGTH, () =>
+        actionTimer.RunTimer(VFXManager.PARRY_LENGTH, () =>
         {
             modelAnimator.speed = 1f;
         });
