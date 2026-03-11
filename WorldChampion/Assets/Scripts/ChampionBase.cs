@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Runtime.InteropServices.WindowsRuntime;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,11 +20,8 @@ public enum ChampionState
     Recovery,
     Hitstun,
     Parry,
-    Parried,
     Dodge,
     Trapped,
-    Trapping,
-    OutOfStamina
 }
 
 public enum RecoveryType
@@ -45,7 +40,7 @@ public enum ParryType
 
 public abstract class ChampionBase : MonoBehaviour
 {
-    
+
 
     public VFXManager VFXManager
     {
@@ -76,12 +71,17 @@ public abstract class ChampionBase : MonoBehaviour
     [Header("State")]
     [HideInInspector]
     public ChampionState currentState = ChampionState.Idle;
+    public int bufferWindow = 200; // The time after performing a move during which you can buffer the next move, in milliseconds
 
     [Header("References")]
     public Transform attackPoint;
     public float range;
     public Animator modelAnimator;
-    
+    public ParticleSystem parryEffect;
+    public GameObject stanceBreakIcon;
+    public Transform center;
+    public ChampionAudioController audioController;
+
 
     [Header("Debug")]
     public Canvas debugCanvas;
@@ -91,6 +91,14 @@ public abstract class ChampionBase : MonoBehaviour
 
     float timeSinceLastAttack = 0;
     float timeSinceDodge = 0;
+
+    bool hasBeenParried = false;
+    ParryType parryWindow = ParryType.None;
+
+    PlayerGlowManager playerGlowManager;
+
+    bool isOutOfStamina = false;
+
 
     public void SetMovement(Vector2 moveDirection)
     {
@@ -116,6 +124,39 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
+    public bool CanBufferMove
+    {
+        get
+        {
+            bool stateCorrect = currentState == ChampionState.Parry || currentState == ChampionState.Dodge;
+            return false;//stateCorrect && MSTimeUntilActionCompletes() <= bufferWindow && AvailableMoves.Count > 0;
+        }
+    }
+
+    MoveData bufferedMove;
+
+    bool canChainInCurrentRecovery = false;
+
+    public bool IsInverted
+    {
+        get
+        {
+            return inverted;
+        }
+    }
+
+    public void SetParried(ParryType type)
+    {
+        hasBeenParried = true;
+        parryWindow = type;
+    }
+
+    public void Invert()
+    {
+        inverted = !inverted;
+        transform.RotateAround(transform.position, Vector3.up, 180);
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected void Start()
     {
@@ -124,12 +165,13 @@ public abstract class ChampionBase : MonoBehaviour
         currentStamina = championData.stamina;
         staminaSlider.maxValue = championData.stamina;
         healthSlider.maxValue = championData.health;
+        playerGlowManager = GetComponent<PlayerGlowManager>();
     }
 
     public void SetMovesToOpeners()
     {
         _availableMoves.Clear();
-        foreach(var move in moveset.openers)
+        foreach (var move in moveset.openers)
         {
             _availableMoves.Add(Instantiate(move));
         }
@@ -139,32 +181,32 @@ public abstract class ChampionBase : MonoBehaviour
     // Update is called once per frame
     protected void Update()
     {
-        if(moveDirection != Vector2.zero && (currentState == ChampionState.Idle || currentState == ChampionState.OutOfStamina))
+        if (moveDirection != Vector2.zero && (currentState == ChampionState.Idle))
         {
             float speed = moveSpeed;
-            if (currentState == ChampionState.OutOfStamina)
+            if (isOutOfStamina)
             {
                 speed *= 0.5f; // Move at half speed when out of stamina
             }
             moveDirection.y = 0;
             transform.Translate(moveDirection * speed * Time.deltaTime);
-            modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+
         }
-        
-        
+        modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+
         healthSlider.value = currentHealth;
         staminaSlider.value = currentStamina;
 
         timeSinceLastAttack += Time.deltaTime;
         timeSinceDodge += Time.deltaTime;
 
-        if(timeSinceLastAttack > staminaRegenDelay)
+        if (timeSinceLastAttack > staminaRegenDelay && timeSinceDodge > staminaRegenDelay)
         {
             currentStamina += staminaRegen * Time.deltaTime; // Regenerate stamina over time
             currentStamina = Mathf.Min(currentStamina, championData.stamina); // Cap stamina at max
-            if(currentStamina >= championData.stamina && currentState == ChampionState.OutOfStamina)
+            if (currentStamina >= championData.stamina && isOutOfStamina)
             {
-                SetCurrentState(ChampionState.Idle);
+                isOutOfStamina = false;
             }
         }
 
@@ -187,52 +229,86 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void PerformMove(MoveData move)
     {
-        if(currentState == ChampionState.Idle || currentState == ChampionState.Recovery)
-        {
-            ParryType p = CheckForParry(move);
-            if(p == ParryType.None)
-            {
-                SetCurrentState(ChampionState.Attacking);
-                SetCurrentMove(move);
-                currentStamina -= move.staminaCost;
-                if (currentStamina < 0)
-                {
-                    SetCurrentState(ChampionState.OutOfStamina);
-                }
-                timeSinceLastAttack = 0;
-                PlayCurrentMoveAnimation();
-                //modelAnimator.SetBool("Attack", true);
-                actionTimer.RunTimer(move.timeToComplete, () =>
-                {
-                    TryDealDamage();
+        PerformMove(move, ParryType.None);
+    }
 
-                });
-            }
-            else
+    public void PerformMove(MoveData move, ParryType forcedParryType)
+    {
+        if (currentState == ChampionState.Idle || currentState == ChampionState.Recovery)
+        {
+            ParryType p = forcedParryType == ParryType.None ? CheckForParry(move) : forcedParryType;
+            if (p != ParryType.None)
             {
-                DoParry(p);
+                PrepareToParry(p);
+                return;
             }
+        }
+
+        if (!isOutOfStamina && (currentState == ChampionState.Idle || currentState == ChampionState.Recovery))
+        {
+            if (currentState == ChampionState.Recovery && !canChainInCurrentRecovery)
+            {
+                return; // You can only perform a move during recovery if the move you performed has a chain condition that allows it
+            }
+
+            SetCurrentState(ChampionState.Attacking);
+            SetCurrentMove(move);
+            SubtractStamina(move.staminaCost);
+            timeSinceLastAttack = 0;
+            playerGlowManager.SetGlow(move.headGlow, move.armGlow, move.legGlow, move.glowColor);
+            PlayCurrentMoveAnimation();
+            //modelAnimator.SetBool("Attack", true);
+            actionTimer.RunTimer(move.timeToComplete, () =>
+            {
+                playerGlowManager.ClearGlow();
+                TryDealDamage();
+            });
+        }
+        else
+        {
+            if (CanBufferMove)
+            {
+                bufferedMove = Instantiate(move);
+            }
+        }
+    }
+
+    public void PrepareToParry(ParryType p)
+    {
+        Opponent(out ChampionBase opponent);
+
+        if (!opponent.hasBeenParried)
+        {
+            SetAnimationTimeToMatchTarget(championData.parryAnimation, opponent.MSTimeUntilActionCompletes());
+            SetCurrentState(ChampionState.Parry);
+            modelAnimator.SetTrigger("StartParry");
+            canChainInCurrentRecovery = true;
+            opponent.SetParried(p);
         }
     }
 
     public void DoParry(ParryType type)
     {
-        if(Opponent(out ChampionBase opponent))
+        if (Opponent(out ChampionBase opponent))
         {
             DoParryAnim(type, opponent);
             opponent.DoParriedAnim(type);
+            audioController.PlayParry(type);
+            parryEffect.Play();
+            int ringIndex = type == ParryType.Perfect ? 1 : 0;
+            VFXManager.CreateShockwave(parryEffect.transform.position, 0.25f, 3.2f, ringIndex);
             VFXManager.ParryReaction(type);
         }
     }
 
     public void DoParryAnim(ParryType type, ChampionBase opponent)
     {
-        modelAnimator.SetTrigger("StartParry");
+        Debug.Log($"Parried with a {type} parry!");
         SetCurrentState(ChampionState.Parry);
         actionTimer.RunTimer(VFXManager.PARRY_LENGTH, () =>
         {
             modelAnimator.SetTrigger("EndParry");
-            if(type == ParryType.Perfect)
+            if (type == ParryType.Perfect)
             {
                 SetCurrentState(ChampionState.Recovery);
                 _availableMoves.Clear();
@@ -247,7 +323,10 @@ public abstract class ChampionBase : MonoBehaviour
             {
                 ResetToIdle();
                 opponent.ResetToIdle();
-                opponent.modelAnimator.speed = 1f;
+                if (opponent.modelAnimator.speed != 1f)
+                {
+                    opponent.modelAnimator.speed = 1f;
+                }
             }
         });
     }
@@ -255,9 +334,11 @@ public abstract class ChampionBase : MonoBehaviour
     public void DoParriedAnim(ParryType type)
     {
         modelAnimator.speed = 0f;
+        hasBeenParried = false;
+        parryWindow = ParryType.None;
         PlayCurrentMoveAnimation(0.95f);
         SetCurrentState(ChampionState.Parry);
-        actionTimer.RunTimer(VFXManager.PARRY_LENGTH, () =>
+        actionTimer.RunParallelTimer(VFXManager.PARRY_LENGTH, () =>
         {
             modelAnimator.speed = 1f;
         });
@@ -286,19 +367,59 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void TryDealDamage()
     {
-        if (Opponent(out ChampionBase opponent))
+        if (hasBeenParried)
         {
-            opponent.TakeHit(Instantiate(_currentMove), this);
+            Opponent(out ChampionBase opp);
+            opp.DoParry(parryWindow);
         }
-        if(currentState == ChampionState.Idle || currentState == ChampionState.Attacking)
+        else
+        {
+
+            if (Opponent(out ChampionBase opponent))
+            {
+                SetCanChain(true);
+                opponent.TakeHit(Instantiate(_currentMove), this);
+            }
+            else
+            {
+                SetCanChain(false);
+            }
+        }
+        if (currentState == ChampionState.Idle || currentState == ChampionState.Attacking)
         {
             EnterRecovery(RecoveryFromMove(_currentMove.moveType));
         }
     }
 
+    public void StanceBreak()
+    {
+        CancelAttack();
+        SetCurrentState(ChampionState.Trapped);
+        modelAnimator.SetTrigger("StanceBreak");
+        VFXManager.CreateShockwave(center.transform.position, 0.4f, 3.2f);
+        audioController.PlayStanceBreak();
+        actionTimer.RunTimer(championData.stanceBreakTime, () =>
+        {
+            modelAnimator.SetTrigger("EndStanceBreak");
+            ResetToIdle();
+        });
+    }
+
+    public void SetCanChain(bool didHit)
+    {
+        if (_currentMove.chainCondition == ChainCondition.OnHit)
+        {
+            canChainInCurrentRecovery = didHit;
+        }
+        else
+        {
+            canChainInCurrentRecovery = true;
+        }
+    }
+
     public void OnDodgePerformed()
     {
-        if(currentState == ChampionState.Idle)
+        if (currentState == ChampionState.Idle)
         {
             PerformDodge();
         }
@@ -306,33 +427,44 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void TakeHit(MoveData incomingMove, ChampionBase opponent)
     {
-        if(currentState == ChampionState.Idle
-            || currentState == ChampionState.Attacking
-            || currentState == ChampionState.Recovery
-            || currentState == ChampionState.Hitstun
-            || currentState == ChampionState.OutOfStamina)
+
+        if (currentState == ChampionState.Dodge)
         {
-            TakeDamage(incomingMove);
-        }
-        else if (currentState == ChampionState.Dodge)
-        {
-            
-            int dodgeTimeInMs = Mathf.RoundToInt(timeSinceDodge * 1000);//nathan is supergay and i, theo goedde is better then him at coding
+            int dodgeTimeInMs = Mathf.FloorToInt(timeSinceDodge * 1000);//nathan is supergay and i, theo goedde is better then him at coding
             Debug.Log($"Time since dodge: {dodgeTimeInMs} ms");
-            if (dodgeTimeInMs <= championData.perfectDodgeWindow)
+            if (Mathf.Abs(dodgeTimeInMs - championData.perfectDodgeWindow) <= 10 || dodgeTimeInMs <= championData.perfectDodgeWindow)
             {
                 DoPerfectDodge(opponent);
                 Debug.Log("Perfect Dodge!");
             }
-            else if (dodgeTimeInMs <= championData.dodgeWindow)
+            else if (Mathf.Abs(dodgeTimeInMs - championData.dodgeWindow) <= 10 || dodgeTimeInMs <= championData.dodgeWindow)
             {
                 // Successful dodge, no hitstun or damage
+                opponent.SetCanChain(false);
                 Debug.Log("Successful Dodge!");
             }
             else
             {
-                TakeDamage(incomingMove);
+                if (incomingMove.isStanceBreak)
+                {
+                    StanceBreak();
+                }
+                else
+                {
+                    TakeDamage(incomingMove);
+                }
                 Debug.Log("Dodge Failed!");
+            }
+        }
+        else
+        {
+            if (incomingMove.isStanceBreak)
+            {
+                StanceBreak();
+            }
+            else
+            {
+                TakeDamage(incomingMove);
             }
         }
     }
@@ -341,12 +473,28 @@ public abstract class ChampionBase : MonoBehaviour
     {
         CancelAttack();
         currentHealth -= incomingMove.damage;
+        playerGlowManager.ClearGlow();
         EnterHitstun(incomingMove.moveType);
+    }
+
+    public int MSTimeUntilActionCompletes()
+    {
+        return actionTimer.TimeInMillisecondsRemaining;
+    }
+
+    public bool CurrentAttackIsParryable
+    {
+        get
+        {
+            return currentState == ChampionState.Attacking
+                && _currentMove != null
+                && _currentMove.moveType != MoveType.Unique;
+        }
     }
 
     public ParryType CheckForParry(MoveData incoming)
     {
-        
+
         if (Opponent(out ChampionBase opponent) && opponent.currentState == ChampionState.Attacking)
         {
             if (opponent.CurrentMove.moveType == MoveType.Unique
@@ -355,7 +503,7 @@ public abstract class ChampionBase : MonoBehaviour
             {
                 return ParryType.None; // You must parry with the same type of move, and unique moves cannot be parried
             }
-            int timeUntilHitLeft = opponent.actionTimer.TimeInMillisecondsRemaining;
+            int timeUntilHitLeft = opponent.MSTimeUntilActionCompletes();
             Debug.Log($"Time until hit: {timeUntilHitLeft} ms");
             if (timeUntilHitLeft <= championData.perfectParryWindow && timeUntilHitLeft >= 0)
             {
@@ -380,7 +528,7 @@ public abstract class ChampionBase : MonoBehaviour
 
         int timeToCounter = moveset.dodgeCounter.timeToComplete + championData.counterWindow;
         opponent.RespondToDodgeCounter(timeToCounter);
-        
+
         SetCurrentState(ChampionState.Recovery);
         actionTimer.RunTimer(championData.counterWindow, () =>
         {
@@ -439,7 +587,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         opponent = null;
         Ray ray = new Ray(attackPoint.position, attackPoint.right);
-        if(Physics.Raycast(ray, out RaycastHit hit, range))
+        if (Physics.Raycast(ray, out RaycastHit hit, range))
         {
             opponent = hit.collider.GetComponent<ChampionBase>();
             return opponent != null;
@@ -452,16 +600,33 @@ public abstract class ChampionBase : MonoBehaviour
         _currentMove = Instantiate(move);
     }
 
-    public void PerformDodge()
+    public void PerformDodge(float forcedTime = float.NegativeInfinity)
     {
         SetCurrentState(ChampionState.Dodge);
+        SubtractStamina(10f);
         timeSinceDodge = 0;
+        if (forcedTime != float.NegativeInfinity)
+        {
+            timeSinceDodge = Time.time - forcedTime;
+        }
         SetAnimationTimeToMatchTarget(championData.dodgeAnimation, championData.dodgeLength);
         modelAnimator.SetTrigger("Dodge");
         actionTimer.RunTimer(championData.dodgeLength, () =>
         {
-            ResetToIdle();
+            canChainInCurrentRecovery = false;
+            EnterRecovery(RecoveryType.Light);
         });
+    }
+
+    public void SubtractStamina(float amt)
+    {
+        currentStamina -= amt;
+        if (currentStamina < 0)
+        {
+            currentStamina = 0;
+            SetCurrentState(ChampionState.Idle);
+            isOutOfStamina = true;
+        }
     }
 
     public RecoveryType RecoveryFromMove(MoveType move)
@@ -481,23 +646,33 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void SetCurrentState(ChampionState newState)
     {
-        if(currentState == ChampionState.OutOfStamina)
-        {
-            if(currentStamina >= championData.stamina)
-            {
-                currentState = newState;
-            }
-        }
-        else
-        {
-            currentState = newState;
-        }
+        //I had originally had logic where you couldnt change state while out of stamina
+        //i decided that in the end its better to just prevent attacking while OOS
+
+        //if (isOutOfStamina)
+        //{
+        //    if (currentStamina >= championData.stamina || newState == ChampionState.Trapped)
+        //    {
+        //        currentState = newState;
+        //    }
+        //}
+        //else
+        //{
+        //    currentState = newState;
+        //}
+        currentState = newState;
+        stanceBreakIcon.SetActive(newState == ChampionState.Trapped);
     }
 
     public void EnterRecovery(RecoveryType recoveryType)
     {
         SetCurrentState(ChampionState.Recovery);
         SetAvailableMoves();
+        if (bufferedMove != null)
+        {
+            OnMovePerformed(bufferedMove.moveType);
+            bufferedMove = null;
+        }
         actionTimer.RunTimer((int)recoveryType, () =>
         {
             ResetToIdle();
@@ -506,6 +681,11 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void SetAvailableMoves()
     {
+        if (_currentMove == null)
+        {
+            SetMovesToOpeners();
+            return;
+        }
         _availableMoves = new List<MoveData>();
 
         foreach (MoveData move in _currentMove.followUpOptions)
@@ -513,7 +693,7 @@ public abstract class ChampionBase : MonoBehaviour
             _availableMoves.Add(Instantiate(move));
         }
     }
-    
+
     public void ResetToIdle()
     {
         SetCurrentState(ChampionState.Idle);
@@ -524,7 +704,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         if (attackPoint == null)
             return;
-        if(Opponent(out ChampionBase opponent))
+        if (Opponent(out ChampionBase opponent))
         {
             Gizmos.color = Color.red;
         }

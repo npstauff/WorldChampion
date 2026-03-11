@@ -32,3 +32,7 @@ MonoBehaviour:
   voicelineChance: 0
   animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
   hitFrameStart: 70
+  headGlow: 0
+  armGlow: 0
+  legGlow: 0
+  glowColor: {r: 2.9960787, g: 1.938639, b: 0, a: 1}

@@ -2,6 +2,7 @@ using FirstGearGames.SmoothCameraShaker;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.VFX;
 
 public class VFXManager : MonoBehaviour
 {
@@ -10,8 +11,17 @@ public class VFXManager : MonoBehaviour
     public ShakeData perfectParryShake;
 
     public Volume postProcessingVolume;
+    public VisualEffect shockwaveEffect;
 
-    public int PARRY_LENGTH = 1500;
+    public int PARRY_LENGTH = 1000;
+
+    [Header("Parry Effect Settings")]
+    public float parryPostExsposure = 1f;
+    public float parryContrast = 10f;
+    public float perfectParryMultiplier = 2f;
+
+    public int defaultRingMask = 0;
+    public Texture2D[] shockwaveRings;
 
     public void PlayParryShake()
     {
@@ -37,6 +47,24 @@ public class VFXManager : MonoBehaviour
         }
     }
 
+    public void CreateShockwave(Vector3 position, float lifeTime = 0.3f, float maxSize = 2f, int ringMask = -1)
+    {
+        if (ringMask == -1)
+        {
+            ringMask = defaultRingMask;
+        }
+        else if (ringMask >= shockwaveRings.Length)
+        {
+            ringMask = shockwaveRings.Length - 1;
+        }
+
+        shockwaveEffect.transform.position = position;
+        shockwaveEffect.SetFloat("Lifetime", lifeTime);
+        shockwaveEffect.SetTexture("Mask", shockwaveRings[ringMask]);
+        shockwaveEffect.SetAnimationCurve("SizeOverLife", AnimationCurve.EaseInOut(0, 0, 1, maxSize));
+        shockwaveEffect.Play();
+    }
+
     public void ParryReaction(ParryType parryType)
     {
         EitherParryShake(parryType);
@@ -52,12 +80,15 @@ public class VFXManager : MonoBehaviour
         float bufferTime = 0.02f;
         float cooloffTime = 0.4f;
 
-        LeanTween.value(0f, type == ParryType.Normal ? .5f : 1.9f, bufferTime).setOnUpdate((float val) =>
+        float postExposureTarget = type == ParryType.Normal ? parryPostExsposure : parryPostExsposure * perfectParryMultiplier;
+        float contrastTarget = type == ParryType.Normal ? parryContrast : parryContrast * perfectParryMultiplier;
+
+        LeanTween.value(0f, postExposureTarget, bufferTime).setOnUpdate((float val) =>
         {
             colorAdjustments.postExposure.value = val;
         });
 
-        LeanTween.value(0f, type == ParryType.Normal ? 10f : 20f, bufferTime).setOnUpdate((float val) =>
+        LeanTween.value(0f, contrastTarget, bufferTime).setOnUpdate((float val) =>
         {
             colorAdjustments.contrast.value = val;
         }).setOnComplete(() =>

@@ -5,6 +5,18 @@ public class PlayerControl : MonoBehaviour
 {
     ChampionBase champion;
 
+    ChampionBase Champion
+    {
+        get
+        {
+            if (champion == null)
+            {
+                champion = GetComponent<ChampionBase>();
+            }
+            return champion;
+        }
+    }
+
     private void Start()
     {
         champion = GetComponent<ChampionBase>();
@@ -12,14 +24,18 @@ public class PlayerControl : MonoBehaviour
     public void OnMovement(InputValue value)
     {
         Vector2 moveInput = value.Get<Vector2>();
-        champion.SetMovement(moveInput);
+        if (Champion.IsInverted)
+        {
+            moveInput = -moveInput;
+        }
+        Champion.SetMovement(moveInput);
     }
 
     public void OnLight(InputValue value)
     {
         if (value.isPressed)
         {
-            champion.OnMovePerformed(MoveType.Light);
+            Champion.OnMovePerformed(MoveType.Light);
         }
     }
 
@@ -27,7 +43,7 @@ public class PlayerControl : MonoBehaviour
     {
         if (value.isPressed)
         {
-            champion.OnMovePerformed(MoveType.Heavy);
+            Champion.OnMovePerformed(MoveType.Heavy);
         }
     }
 
@@ -35,7 +51,7 @@ public class PlayerControl : MonoBehaviour
     {
         if (value.isPressed)
         {
-            champion.OnMovePerformed(MoveType.Unique);
+            Champion.OnMovePerformed(MoveType.Unique);
         }
     }
 
@@ -43,7 +59,7 @@ public class PlayerControl : MonoBehaviour
     {
         if (value.isPressed)
         {
-            champion.OnDodgePerformed();
+            Champion.OnDodgePerformed();
         }
     }
 }

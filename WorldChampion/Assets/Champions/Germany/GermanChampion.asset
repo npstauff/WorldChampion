@@ -17,9 +17,13 @@ MonoBehaviour:
   championClass: 2
   hitstunAnimation: {fileID: 7400000, guid: 9430ca8ca70d0164db081d70262f9a6e, type: 2}
   dodgeAnimation: {fileID: 7400000, guid: 48a75511330b5874a9b71e9b7b8ee693, type: 2}
+  parryAnimation: {fileID: 7400000, guid: f8e3f82c7d3f6f24998ab607e615cbe4, type: 2}
   health: 105
   stamina: 100
   dodgeLength: 500
   dodgeWindow: 300
   perfectDodgeWindow: 150
   counterWindow: 200
+  parryWindow: 300
+  perfectParryWindow: 150
+  stanceBreakTime: 1500

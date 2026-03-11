@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(ChampionBase), editorForChildClasses:true)]
+[CustomEditor(typeof(ChampionBase), editorForChildClasses: true)]
 public class ChampionBaseEditor : Editor
 {
     public override void OnInspectorGUI()
@@ -17,7 +17,7 @@ public class ChampionBaseEditor : Editor
 
         EditorGUILayout.LabelField("Time Remaining on Action Timer", EditorStyles.boldLabel);
         EditorGUILayout.LabelField(champion.actionTimer.TimeInMillisecondsRemaining.ToString());
-        EditorGUILayout.Slider(champion.actionTimer.TimeInMillisecondsRemaining, 0, champion.actionTimer.totalMilliseconds);
+        EditorGUILayout.Slider(champion.actionTimer.TimeInMillisecondsRemaining, 0, champion.actionTimer.TotalTimeInMilliseconds);
 
         EditorGUILayout.LabelField("Current Move", EditorStyles.boldLabel);
         EditorGUILayout.LabelField(champion.CurrentMove != null ? champion.CurrentMove.ToString() : "None");
@@ -25,15 +25,24 @@ public class ChampionBaseEditor : Editor
         EditorGUILayout.LabelField("Available Moves", EditorStyles.boldLabel);
         foreach (MoveData move in champion.AvailableMoves)
         {
-            if(GUILayout.Button(move.moveName))
+            if (GUILayout.Button(move.moveName))
             {
                 champion.OnMovePerformed(move.moveType);
             }
         }
-        if(champion.AvailableMoves.Count == 0)
+        if (champion.AvailableMoves.Count == 0)
         {
             EditorGUILayout.LabelField("None");
         }
         EditorGUILayout.EndVertical();
+
+        if (GUILayout.Button("Select Particle Effects"))
+        {
+            Selection.activeGameObject = champion.parryEffect.gameObject;
+        }
+        if (GUILayout.Button("Invert"))
+        {
+            champion.Invert();
+        }
     }
 }

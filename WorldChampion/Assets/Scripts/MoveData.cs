@@ -51,6 +51,16 @@ public class MoveData : ScriptableObject
     public AnimationClip animationClip;
     public int hitFrameStart;
 
+    [Header("Glow")]
+    [Range(0f, 1f)]
+    public float headGlow = 0f;
+    [Range(0f, 1f)]
+    public float armGlow = 0f;
+    [Range(0f, 1f)]
+    public float legGlow = 0f;
+    [ColorUsage(true, true)]
+    public Color glowColor = Color.orange;
+
     public MoveData GetMove(MoveType moveType, ChainCondition condition)
     {
         if (condition == chainCondition)
@@ -83,6 +93,5 @@ public enum ChainCondition
 {
     Always,
     OnHit,
-    OnWhiff,
 }
 

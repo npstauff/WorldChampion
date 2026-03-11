@@ -1,46 +1,116 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+class SubTimer
+{
+    public int timeInMilliseconds;
+    public Action OnComplete;
+
+    public float countdownTime;
+    public bool IsComplete
+    {
+        get
+        {
+            return countdownTime <= 0;
+        }
+    }
+    public SubTimer(int timeInMilliseconds, Action onComplete)
+    {
+        this.timeInMilliseconds = timeInMilliseconds;
+        OnComplete = onComplete;
+        countdownTime = timeInMilliseconds / 1000f; // Convert to seconds
+    }
+
+    public void Tick()
+    {
+        countdownTime -= Time.deltaTime;
+        if (countdownTime <= 0)
+        {
+            OnComplete?.Invoke();
+        }
+    }
+}
 
 public class ActionTimer : MonoBehaviour
 {
-    public int totalMilliseconds = 0;
-    float countdownTime = 0;
-    Action onComplete;
-    bool isRunning = false;
+    SubTimer timerAction;
 
+    List<SubTimer> parallels = new List<SubTimer>();
+    bool IsRunning
+    {
+        get
+        {
+            return timerAction != null;
+        }
+    }
 
     public void RunTimer(int timeInMilliseconds, Action onComplete)
     {
-        totalMilliseconds = timeInMilliseconds;
-        countdownTime = timeInMilliseconds / 1000f; // Convert to seconds
-        this.onComplete = onComplete;
-        isRunning = true;
+        timerAction = new SubTimer(timeInMilliseconds, onComplete);
+    }
+
+    public int RunParallelTimer(int timeInMilliseconds, Action onComplete)
+    {
+        parallels.Add(new SubTimer(timeInMilliseconds, onComplete));
+        return parallels.Count - 1;
     }
 
     public int TimeInMillisecondsRemaining
     {
         get
         {
-            return Mathf.RoundToInt(countdownTime * 1000f);
+            if (!IsRunning)
+            {
+                return 0;
+            }
+            return Mathf.RoundToInt(timerAction.countdownTime * 1000f);
+        }
+    }
+
+    public int TotalTimeInMilliseconds
+    {
+        get
+        {
+            if (!IsRunning)
+            {
+                return 0;
+            }
+            return timerAction.timeInMilliseconds;
         }
     }
 
     public void Cancel()
     {
-        isRunning = false;
+        timerAction = null;
+    }
+
+    public void CancelParallel(int index)
+    {
+        if (index >= 0 && index < parallels.Count)
+        {
+            parallels.RemoveAt(index);
+        }
     }
 
     private void Update()
     {
-        if (isRunning)
+        if (IsRunning)
         {
-            countdownTime -= Time.deltaTime;
-            if (countdownTime <= 0)
+            timerAction.Tick();
+            if (timerAction.IsComplete)
             {
-                totalMilliseconds = 0;
-                countdownTime = 0;
-                isRunning = false;
-                onComplete?.Invoke();
+                timerAction = null;
+            }
+        }
+
+        for (int i = parallels.Count - 1; i >= 0; i--)
+        {
+            SubTimer action = parallels[i];
+            action.Tick();
+            if (action.IsComplete)
+            {
+                parallels.RemoveAt(i);
             }
         }
     }

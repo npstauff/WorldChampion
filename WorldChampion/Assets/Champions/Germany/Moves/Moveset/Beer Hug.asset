@@ -24,9 +24,16 @@ MonoBehaviour:
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 1
   chainCondition: 1
-  followUpOptions: []
+  followUpOptions:
+  - {fileID: 11400000, guid: 7794cd4f7c7f4fc41904a689b7fcbbde, type: 2}
+  - {fileID: 11400000, guid: 56126b369dec71441b29793a68fd0657, type: 2}
+  - {fileID: 11400000, guid: cdd3db48cb015134d94a228193aff9ad, type: 2}
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
   animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
   hitFrameStart: 70
+  headGlow: 1
+  armGlow: 1
+  legGlow: 0
+  glowColor: {r: 7.999999, g: 0.11345222, b: 0, a: 1}
