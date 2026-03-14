@@ -22,6 +22,7 @@ public enum ChampionState
     Parry,
     Dodge,
     Trapped,
+    GameOver
 }
 
 public enum RecoveryType
@@ -72,18 +73,27 @@ public abstract class ChampionBase : MonoBehaviour
     [HideInInspector]
     public ChampionState currentState = ChampionState.Idle;
     public int bufferWindow = 200; // The time after performing a move during which you can buffer the next move, in milliseconds
+    public LayerMask hitMask;
 
     [Header("References")]
     public Transform attackPoint;
     public float range;
     public Animator modelAnimator;
-    public ParticleSystem parryEffect;
     public GameObject stanceBreakIcon;
     public Transform center;
     public ChampionAudioController audioController;
+    public GameObject OOSIcon;
+    public string hitCollisionTag = "HitCollision";
+
+    [Header("Particles")]
+    public ParticleSystem parryEffect;
+    public ParticleSystem deathRing;
+    public ParticleSystem slashParticle;
+    public ParticleSystem deathSlash;
 
 
     [Header("Debug")]
+    public bool mortal;
     public Canvas debugCanvas;
     public TMP_Text stateText;
     public Slider healthSlider;
@@ -95,10 +105,13 @@ public abstract class ChampionBase : MonoBehaviour
     bool hasBeenParried = false;
     ParryType parryWindow = ParryType.None;
 
-    PlayerGlowManager playerGlowManager;
+    PlayerEffectManager playerGlowManager;
 
     bool isOutOfStamina = false;
 
+    List<MoveProperty> currentProps = new List<MoveProperty>();
+
+    public bool currentlyInHyperArmor = false;
 
     public void SetMovement(Vector2 moveDirection)
     {
@@ -165,7 +178,7 @@ public abstract class ChampionBase : MonoBehaviour
         currentStamina = championData.stamina;
         staminaSlider.maxValue = championData.stamina;
         healthSlider.maxValue = championData.health;
-        playerGlowManager = GetComponent<PlayerGlowManager>();
+        playerGlowManager = GetComponent<PlayerEffectManager>();
     }
 
     public void SetMovesToOpeners()
@@ -192,7 +205,16 @@ public abstract class ChampionBase : MonoBehaviour
             transform.Translate(moveDirection * speed * Time.deltaTime);
 
         }
-        modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+        if (currentState != ChampionState.GameOver)
+        {
+            modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+        }
+        else
+        {
+            modelAnimator.SetFloat("WalkSpeed", 0f);
+        }
+
+
 
         healthSlider.value = currentHealth;
         staminaSlider.value = currentStamina;
@@ -211,6 +233,7 @@ public abstract class ChampionBase : MonoBehaviour
         }
 
         stateText.text = currentState.ToString();
+        OOSIcon.SetActive(isOutOfStamina);
     }
 
     public void OnMovePerformed(MoveType type)
@@ -258,9 +281,16 @@ public abstract class ChampionBase : MonoBehaviour
             playerGlowManager.SetGlow(move.headGlow, move.armGlow, move.legGlow, move.glowColor);
             PlayCurrentMoveAnimation();
             //modelAnimator.SetBool("Attack", true);
+
+            currentProps.Clear();
+            currentProps.AddRange(_currentMove.properties);
+
+            CheckProperties();
+
             actionTimer.RunTimer(move.timeToComplete, () =>
             {
                 playerGlowManager.ClearGlow();
+                currentlyInHyperArmor = false;
                 TryDealDamage();
             });
         }
@@ -270,6 +300,26 @@ public abstract class ChampionBase : MonoBehaviour
             {
                 bufferedMove = Instantiate(move);
             }
+        }
+    }
+
+    public void CheckProperties()
+    {
+        if (currentProps.Contains(MoveProperty.Hyperarmor))
+        {
+            actionTimer.RunParallelTimer(_currentMove.hyperArmorActiveFramesStart, () =>
+            {
+                ActivateHyperArmor();
+            });
+        }
+    }
+
+    public void ActivateHyperArmor()
+    {
+        if (currentState == ChampionState.Attacking)
+        {
+            currentlyInHyperArmor = true;
+            playerGlowManager.FadeHyperArmor(true);
         }
     }
 
@@ -398,6 +448,7 @@ public abstract class ChampionBase : MonoBehaviour
         modelAnimator.SetTrigger("StanceBreak");
         VFXManager.CreateShockwave(center.transform.position, 0.4f, 3.2f);
         audioController.PlayStanceBreak();
+        slashParticle.Play();
         actionTimer.RunTimer(championData.stanceBreakTime, () =>
         {
             modelAnimator.SetTrigger("EndStanceBreak");
@@ -471,10 +522,53 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void TakeDamage(MoveData incomingMove)
     {
-        CancelAttack();
+        if (Opponent(out ChampionBase opp))
+        {
+            VFXManager.PlayHitEffect(opp.parryEffect.transform);
+        }
         currentHealth -= incomingMove.damage;
-        playerGlowManager.ClearGlow();
-        EnterHitstun(incomingMove.moveType);
+        if (currentHealth <= 0 && mortal)
+        {
+            Die();
+            return;
+        }
+        if (!currentlyInHyperArmor)
+        {
+            CancelAttack();
+            playerGlowManager.ClearGlow();
+            EnterHitstun(incomingMove.moveType);
+        }
+        else
+        {
+            playerGlowManager.PulseHyperArmor();
+        }
+    }
+
+    public void Die()
+    {
+        CameraManager.I.ToggleDeathCam(true);
+        SetCurrentState(ChampionState.GameOver);
+        Time.timeScale = 0.01f;
+        modelAnimator.Play("Death");
+        VFXManager.PlayPerfectParryShake();
+        deathRing.Play();
+        deathSlash.Play();
+        if (Opponent(out ChampionBase opponent))
+        {
+            opponent.OpponentDied();
+        }
+        playerGlowManager.Die();
+    }
+
+    public void OpponentDied()
+    {
+        SetCurrentState(ChampionState.GameOver);
+        //SetAnimatorSpeed(0f);
+    }
+
+    public void SetAnimatorSpeed(float speed)
+    {
+        modelAnimator.SetFloat("AnimSpeed", speed);
     }
 
     public int MSTimeUntilActionCompletes()
@@ -489,6 +583,22 @@ public abstract class ChampionBase : MonoBehaviour
             return currentState == ChampionState.Attacking
                 && _currentMove != null
                 && _currentMove.moveType != MoveType.Unique;
+        }
+    }
+
+    //private void OnCollisionExit(Collision collision)
+    //{
+    //    if (collision.gameObject.CompareTag(hitCollisionTag) && collision.gameObject.transform.root != transform)
+    //    {
+    //        CheckForHit();
+    //    }
+    //}
+
+    public void CheckForHit()
+    {
+        if (Opponent(out ChampionBase opponent) && opponent.currentState == ChampionState.Attacking)
+        {
+            opponent.TryDealDamage();
         }
     }
 
@@ -587,7 +697,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         opponent = null;
         Ray ray = new Ray(attackPoint.position, attackPoint.right);
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (Physics.Raycast(ray, out RaycastHit hit, range, hitMask))
         {
             opponent = hit.collider.GetComponent<ChampionBase>();
             return opponent != null;
@@ -662,6 +772,11 @@ public abstract class ChampionBase : MonoBehaviour
         //}
         currentState = newState;
         stanceBreakIcon.SetActive(newState == ChampionState.Trapped);
+        if (currentlyInHyperArmor)
+        {
+            Debug.Log("Deactivation of hyperarmor");
+        }
+        currentlyInHyperArmor = false;
     }
 
     public void EnterRecovery(RecoveryType recoveryType)

@@ -36,4 +36,4 @@ MonoBehaviour:
   headGlow: 1
   armGlow: 1
   legGlow: 0
-  glowColor: {r: 7.999999, g: 0.11345222, b: 0, a: 1}
+  glowColor: {r: 1.9999998, g: 0.028363055, b: 0, a: 1}

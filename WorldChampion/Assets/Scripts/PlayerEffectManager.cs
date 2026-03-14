@@ -1,45 +1,116 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-public class PlayerGlowManager : MonoBehaviour
+public class PlayerEffectManager : MonoBehaviour
 {
     public SkinnedMeshRenderer skinnedMeshRenderer;
     public Renderer particleRenderer;
     public ParticleSystem glowParticles;
+    public Material deathGlow;
     public int materialIndex = 1;
+
+    public int hyperArmorIndex = 2;
 
     public float fadeTime = 0.1f;
 
+    public float hyperArmorFlashTime = 0.1f;
+
+    public float hyperArmorAlpha = 0.4f;
+    public float hyperArmorPulseMultiplier = 2f;
+
     MaterialPropertyBlock mpb;
     MaterialPropertyBlock pMbp;
+    MaterialPropertyBlock hMpb;
 
     private static readonly int HeadGlow = Shader.PropertyToID("_HeadGlow");
     private static readonly int ArmGlow = Shader.PropertyToID("_ArmGlow");
     private static readonly int LegGlow = Shader.PropertyToID("_LegGlow");
     private static readonly int GlowColor = Shader.PropertyToID("_GlowColor");
 
+    private static readonly int AlphaStrength = Shader.PropertyToID("_AlphaStrength");
+
     Dictionary<int, int> tweens = new Dictionary<int, int>();
+
+    List<Material> normalMaterials = new List<Material>();
 
     private void Awake()
     {
         mpb = new MaterialPropertyBlock();
         pMbp = new MaterialPropertyBlock();
+        hMpb = new MaterialPropertyBlock();
     }
 
     public void Apply()
     {
         skinnedMeshRenderer.SetPropertyBlock(mpb, materialIndex);
+        skinnedMeshRenderer.SetPropertyBlock(hMpb, hyperArmorIndex);
         particleRenderer.SetPropertyBlock(pMbp);
+    }
+
+    public void Die()
+    {
+        normalMaterials = skinnedMeshRenderer.materials.ToList();
+        skinnedMeshRenderer.materials = new Material[] { deathGlow };
     }
 
     public void ClearGlow()
     {
         mpb.Clear();
+        hMpb.Clear();
+        glowParticles.Clear();
         glowParticles.Stop();
+
         CancelAllTweens();
         SetProperty(HeadGlow, 0f);
         SetProperty(ArmGlow, 0f);
         SetProperty(LegGlow, 0f);
+        FadeHyperArmor(false);
+    }
+
+    public void FadeHyperArmor(bool on)
+    {
+        float intensity = on ? hyperArmorAlpha : 0f;
+        int prop = AlphaStrength;
+
+        if (tweens.ContainsKey(prop))
+        {
+            LeanTween.cancel(tweens[prop]);
+        }
+        tweens[prop] = LeanTween.value(hMpb.GetFloat(prop), intensity, hyperArmorFlashTime).setEase(on ? LeanTweenType.easeOutBack : LeanTweenType.easeOutCubic).setOnUpdate((float x) =>
+        {
+            hMpb.SetFloat(prop, x);
+            Apply();
+        }).setOnComplete(() =>
+        {
+            tweens.Remove(prop);
+        }).id;
+    }
+
+    public void PulseHyperArmor()
+    {
+        float intensity = hyperArmorAlpha * hyperArmorPulseMultiplier;
+        int prop = AlphaStrength;
+
+        if (tweens.ContainsKey(prop))
+        {
+            LeanTween.cancel(tweens[prop]);
+        }
+        tweens[prop] = LeanTween.value(hMpb.GetFloat(prop), intensity, 0.07f).setOnUpdate((float x) =>
+        {
+            hMpb.SetFloat(prop, x);
+            Apply();
+        }).setOnComplete(() =>
+        {
+            LeanTween.value(hMpb.GetFloat(prop), 0f, 0.07f).setOnUpdate((float x) =>
+            {
+                hMpb.SetFloat(prop, x);
+                Apply();
+            }).setOnComplete(() =>
+            {
+                tweens.Remove(prop);
+            });
+        }).id;
     }
 
     public void CancelAllTweens()

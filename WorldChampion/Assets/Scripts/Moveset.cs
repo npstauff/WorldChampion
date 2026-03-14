@@ -11,4 +11,31 @@ public class Moveset : ScriptableObject
     {
         return openers.Find(move => move.moveType == moveType);
     }
+
+    public List<MoveData> GetAllMoves()
+    {
+        List<MoveData> moves = new List<MoveData>();
+
+        foreach (var move in openers)
+        {
+            AddMoves(move, moves);
+        }
+
+        AddMoves(parryCounter, moves);
+        AddMoves(dodgeCounter, moves);
+
+        return moves;
+    }
+
+    public void AddMoves(MoveData move, List<MoveData> moves)
+    {
+        moves.Add(move);
+        foreach (var item in move.followUpOptions)
+        {
+            if (!moves.Contains(item))
+            {
+                AddMoves(item, moves);
+            }
+        }
+    }
 }

@@ -117,7 +117,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _GlowIntensity: 0.5
+    - _GlowIntensity: 1
     - _HeadGlow: 0
     - _LeftArmGlow: 0
     - _LegGlow: 0

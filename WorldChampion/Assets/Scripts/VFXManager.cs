@@ -20,8 +20,12 @@ public class VFXManager : MonoBehaviour
     public float parryContrast = 10f;
     public float perfectParryMultiplier = 2f;
 
+    [Header("Shockwave")]
     public int defaultRingMask = 0;
     public Texture2D[] shockwaveRings;
+
+    [Header("Hit Effect")]
+    public GameObject hitEffect;
 
     public void PlayParryShake()
     {
@@ -63,6 +67,18 @@ public class VFXManager : MonoBehaviour
         shockwaveEffect.SetTexture("Mask", shockwaveRings[ringMask]);
         shockwaveEffect.SetAnimationCurve("SizeOverLife", AnimationCurve.EaseInOut(0, 0, 1, maxSize));
         shockwaveEffect.Play();
+    }
+
+    public void PlayHitEffect(Transform t)
+    {
+        GameObject hitEffect = Instantiate(this.hitEffect);
+        hitEffect.transform.position = t.position;
+
+        ParticleSystem ps = hitEffect.GetComponent<ParticleSystem>();
+        VisualEffect effect = ps.GetComponent<VisualEffect>();
+
+        ps.Play();
+        //effect.Play();
     }
 
     public void ParryReaction(ParryType parryType)
