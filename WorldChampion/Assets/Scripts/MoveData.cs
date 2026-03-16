@@ -72,6 +72,11 @@ public class MoveData : ScriptableObject
             return null;
         }
     }
+
+    public bool HasProperty(MoveProperty prop)
+    {
+        return properties.Contains(prop);
+    }
 }
 
 public enum MoveType

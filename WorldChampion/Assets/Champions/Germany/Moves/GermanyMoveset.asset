@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moveset
   openers:
   - {fileID: 11400000, guid: 7794cd4f7c7f4fc41904a689b7fcbbde, type: 2}
-  - {fileID: 11400000, guid: fdc504d9abe02b34193bd7f96d494aa4, type: 2}
+  - {fileID: 11400000, guid: 56126b369dec71441b29793a68fd0657, type: 2}
   - {fileID: 11400000, guid: cdd3db48cb015134d94a228193aff9ad, type: 2}
   parryCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
   dodgeCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}

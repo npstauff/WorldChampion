@@ -533,8 +533,8 @@ PrefabInstance:
       value: -0.27208543
       objectReference: {fileID: 0}
     - target: {fileID: 4175335630824105165, guid: 52c7b4659a9edb44ca97e3321de43011, type: 3}
-      propertyPath: mortal
-      value: 0
+      propertyPath: invertOnStartup
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4239752794342416331, guid: 52c7b4659a9edb44ca97e3321de43011, type: 3}
       propertyPath: m_LocalPosition.x

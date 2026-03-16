@@ -21,7 +21,7 @@ MonoBehaviour:
   staminaCost: 12
   knockback: 0
   properties: 
-  hyperArmorActiveFramesStart: 0
+  hyperArmorActiveFramesStart: 100
   isStanceBreak: 0
   chainCondition: 0
   followUpOptions:

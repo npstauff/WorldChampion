@@ -24,10 +24,10 @@ public class PlayerControl : MonoBehaviour
     public void OnMovement(InputValue value)
     {
         Vector2 moveInput = value.Get<Vector2>();
-        if (Champion.IsInverted)
-        {
-            moveInput = -moveInput;
-        }
+        //if (Champion.IsInverted)
+        //{
+        //    moveInput = -moveInput;
+        //}
         Champion.SetMovement(moveInput);
     }
 

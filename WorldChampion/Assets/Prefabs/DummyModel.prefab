@@ -16210,6 +16210,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5949699544316822621}
   - component: {fileID: 1175815021576615609}
+  - component: {fileID: 6214956509103539185}
   m_Layer: 6
   m_Name: DummyModel
   m_TagString: Untagged
@@ -16257,6 +16258,23 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6214956509103539185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6474562846439939815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ac2e6ee38ed9a8488437b3a0debeb10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  movement: {fileID: 0}
+  walkSounds:
+  - {fileID: 8300000, guid: 5c8eb61c6b56a3545a9ae03100270f92, type: 3}
+  - {fileID: 8300000, guid: dd85fd2813b53f0449e521e3268bf7ab, type: 3}
+  - {fileID: 8300000, guid: 222c463a49b3b0940881961e2995c1e8, type: 3}
 --- !u!1 &6485862473159887292
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,9 +27,10 @@ MonoBehaviour:
   followUpOptions:
   - {fileID: 11400000, guid: 1e02d6a6b28072b40ab44c81fc28acef, type: 2}
   - {fileID: 11400000, guid: 64cce964e41e40a46bca717816c7b040, type: 2}
-  hasVoiceline: 0
-  voicelines: []
-  voicelineChance: 0
+  hasVoiceline: 1
+  voicelines:
+  - {fileID: 8300000, guid: f80b5aac858483d4ba1289ce8736a9a8, type: 3}
+  voicelineChance: 0.4
   animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
   hitFrameStart: 70
   headGlow: 0

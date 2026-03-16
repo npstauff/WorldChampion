@@ -78,12 +78,15 @@ public abstract class ChampionBase : MonoBehaviour
     [Header("References")]
     public Transform attackPoint;
     public float range;
+    public GameObject model;
     public Animator modelAnimator;
     public GameObject stanceBreakIcon;
     public Transform center;
     public ChampionAudioController audioController;
+    public ChampionVoicelineController voicelineController;
     public GameObject OOSIcon;
     public string hitCollisionTag = "HitCollision";
+    public UndodgeableEffectBuilder undodgeableEffect;
 
     [Header("Particles")]
     public ParticleSystem parryEffect;
@@ -98,6 +101,7 @@ public abstract class ChampionBase : MonoBehaviour
     public TMP_Text stateText;
     public Slider healthSlider;
     public Slider staminaSlider;
+    public bool invertOnStartup = false;
 
     float timeSinceLastAttack = 0;
     float timeSinceDodge = 0;
@@ -167,7 +171,7 @@ public abstract class ChampionBase : MonoBehaviour
     public void Invert()
     {
         inverted = !inverted;
-        transform.RotateAround(transform.position, Vector3.up, 180);
+        model.transform.RotateAround(transform.position, Vector3.up, 180);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -179,6 +183,11 @@ public abstract class ChampionBase : MonoBehaviour
         staminaSlider.maxValue = championData.stamina;
         healthSlider.maxValue = championData.health;
         playerGlowManager = GetComponent<PlayerEffectManager>();
+
+        if (invertOnStartup)
+        {
+            Invert();
+        }
     }
 
     public void SetMovesToOpeners()
@@ -207,7 +216,8 @@ public abstract class ChampionBase : MonoBehaviour
         }
         if (currentState != ChampionState.GameOver)
         {
-            modelAnimator.SetFloat("WalkSpeed", moveDirection.x);
+            float blendSpeed = IsInverted ? -moveDirection.x : moveDirection.x;
+            modelAnimator.SetFloat("WalkSpeed", blendSpeed);
         }
         else
         {
@@ -286,6 +296,12 @@ public abstract class ChampionBase : MonoBehaviour
             currentProps.AddRange(_currentMove.properties);
 
             CheckProperties();
+            PlayMoveVoiceline();
+
+            if (_currentMove.properties.Contains(MoveProperty.Undodgeable))
+            {
+                undodgeableEffect.ActivateEffect(move.timeToComplete);
+            }
 
             actionTimer.RunTimer(move.timeToComplete, () =>
             {
@@ -300,6 +316,15 @@ public abstract class ChampionBase : MonoBehaviour
             {
                 bufferedMove = Instantiate(move);
             }
+        }
+    }
+
+    public void PlayMoveVoiceline()
+    {
+        float val = Random.Range(0f, 1f);
+        if (_currentMove.hasVoiceline && val <= _currentMove.voicelineChance && _currentMove.voicelines.Count > 0)
+        {
+            voicelineController.PlayClip(_currentMove.voicelines[Random.Range(0, _currentMove.voicelines.Count)]);
         }
     }
 
@@ -341,6 +366,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         if (Opponent(out ChampionBase opponent))
         {
+            voicelineController.PlayParry(type);
             DoParryAnim(type, opponent);
             opponent.DoParriedAnim(type);
             audioController.PlayParry(type);
@@ -479,7 +505,7 @@ public abstract class ChampionBase : MonoBehaviour
     public void TakeHit(MoveData incomingMove, ChampionBase opponent)
     {
 
-        if (currentState == ChampionState.Dodge)
+        if (currentState == ChampionState.Dodge && !incomingMove.properties.Contains(MoveProperty.Undodgeable))
         {
             int dodgeTimeInMs = Mathf.FloorToInt(timeSinceDodge * 1000);//nathan is supergay and i, theo goedde is better then him at coding
             Debug.Log($"Time since dodge: {dodgeTimeInMs} ms");
@@ -527,11 +553,17 @@ public abstract class ChampionBase : MonoBehaviour
             VFXManager.PlayHitEffect(opp.parryEffect.transform);
         }
         currentHealth -= incomingMove.damage;
+
         if (currentHealth <= 0 && mortal)
         {
             Die();
             return;
         }
+        else
+        {
+            voicelineController.PlayHurt();
+        }
+
         if (!currentlyInHyperArmor)
         {
             CancelAttack();
@@ -546,6 +578,7 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void Die()
     {
+        audioController.PlayDeath();
         CameraManager.I.ToggleDeathCam(true);
         SetCurrentState(ChampionState.GameOver);
         Time.timeScale = 0.01f;
@@ -635,7 +668,7 @@ public abstract class ChampionBase : MonoBehaviour
     {
         _availableMoves.Clear();
         _availableMoves.Add(Instantiate(moveset.dodgeCounter));
-
+        voicelineController.PlayDodge();
         int timeToCounter = moveset.dodgeCounter.timeToComplete + championData.counterWindow;
         opponent.RespondToDodgeCounter(timeToCounter);
 
@@ -657,6 +690,10 @@ public abstract class ChampionBase : MonoBehaviour
     {
         actionTimer.Cancel();
         modelAnimator.Play("Empty", 1, 0);
+        if (_currentMove != null && _currentMove.HasProperty(MoveProperty.Undodgeable))
+        {
+            undodgeableEffect.Deactivate();
+        }
     }
 
     public void EnterHitstun(MoveType move)
@@ -696,11 +733,17 @@ public abstract class ChampionBase : MonoBehaviour
     public bool Opponent(out ChampionBase opponent)
     {
         opponent = null;
-        Ray ray = new Ray(attackPoint.position, attackPoint.right);
-        if (Physics.Raycast(ray, out RaycastHit hit, range, hitMask))
+        Collider[] others = Physics.OverlapSphere(attackPoint.position, range, hitMask);
+        if (others.Length > 0)
         {
-            opponent = hit.collider.GetComponent<ChampionBase>();
-            return opponent != null;
+            foreach (Collider collider in others)
+            {
+                if (collider.GetComponent<ChampionBase>() != null && collider.gameObject != gameObject)
+                {
+                    opponent = collider.GetComponent<ChampionBase>();
+                    return true;
+                }
+            }
         }
         return false;
     }
@@ -734,7 +777,6 @@ public abstract class ChampionBase : MonoBehaviour
         if (currentStamina < 0)
         {
             currentStamina = 0;
-            SetCurrentState(ChampionState.Idle);
             isOutOfStamina = true;
         }
     }
@@ -827,6 +869,6 @@ public abstract class ChampionBase : MonoBehaviour
         {
             Gizmos.color = Color.green;
         }
-        Gizmos.DrawLine(attackPoint.position, attackPoint.position + attackPoint.right * range);
+        Gizmos.DrawWireSphere(attackPoint.position, range);
     }
 }

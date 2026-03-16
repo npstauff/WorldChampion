@@ -18,7 +18,7 @@ MonoBehaviour:
   hitstunAnimation: {fileID: 7400000, guid: 9430ca8ca70d0164db081d70262f9a6e, type: 2}
   dodgeAnimation: {fileID: 7400000, guid: 48a75511330b5874a9b71e9b7b8ee693, type: 2}
   parryAnimation: {fileID: 7400000, guid: f8e3f82c7d3f6f24998ab607e615cbe4, type: 2}
-  health: 500
+  health: 100
   stamina: 100
   dodgeLength: 500
   dodgeWindow: 300
@@ -27,3 +27,10 @@ MonoBehaviour:
   parryWindow: 300
   perfectParryWindow: 150
   stanceBreakTime: 1500
+  hurtClips:
+  - {fileID: 8300000, guid: 1a540927694f67642bbfb544a5142495, type: 3}
+  - {fileID: 8300000, guid: 9b0999e746fbd68409cd3fd4c70d1d7d, type: 3}
+  - {fileID: 8300000, guid: 17545dc85f8dd1740bf5d43fca1c172c, type: 3}
+  parry: {fileID: 8300000, guid: dc3c3b5241f3f44468e9ad8c22373f01, type: 3}
+  perfectParry: {fileID: 8300000, guid: 9e9b5fa14ebad044e8cf1b365d9da191, type: 3}
+  perfectDodge: {fileID: 8300000, guid: 73f39014bc39897409d99c67cf703ac0, type: 3}

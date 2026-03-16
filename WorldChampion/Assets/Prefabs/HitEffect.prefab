@@ -5079,6 +5079,10 @@ PrefabInstance:
       value: Ring
       objectReference: {fileID: 0}
     - target: {fileID: 5670162813528986182, guid: 1ccfce4461eb4ed4892b7fdf78a6347b, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5670162813528986182, guid: 1ccfce4461eb4ed4892b7fdf78a6347b, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}

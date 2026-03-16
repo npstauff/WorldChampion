@@ -2,14 +2,14 @@ using UnityEngine;
 
 public class ChampionAudioController : MonoBehaviour
 {
-    public AudioSource movement, character, action, perfectAddition;
+    public AudioSource character, action, perfectAddition;
 
-    public AudioClip walk, parry, dodge, perfectParry, perfectDodge, stanceBreak;
+    public AudioClip dodge, perfectParry, perfectDodge, stanceBreak;
 
-    public void PlayWalk()
-    {
-        movement.PlayOneShot(walk);
-    }
+    public AudioClip[] parry;
+
+    public AudioClip death;
+
 
     public void PlayParry(ParryType type)
     {
@@ -17,26 +17,38 @@ public class ChampionAudioController : MonoBehaviour
         {
             PlayPerfectParry();
         }
-        action.PlayOneShot(parry);
+        PlayClip(parry[Random.Range(0, parry.Length)], action);
+    }
+
+    public void PlayDeath()
+    {
+        PlayClip(death, action);
     }
 
     public void PlayDodge()
     {
-        action.PlayOneShot(dodge);
+        PlayClip(dodge, action);
     }
 
     public void PlayPerfectParry()
     {
-        perfectAddition.PlayOneShot(perfectParry);
+        PlayClip(perfectParry, perfectAddition);
     }
 
     public void PlayPerfectDodge()
     {
-        perfectAddition.PlayOneShot(perfectDodge);
+        PlayClip(perfectDodge, perfectAddition);
     }
 
     public void PlayStanceBreak()
     {
-        character.PlayOneShot(stanceBreak);
+        PlayClip(stanceBreak, character);
+    }
+
+    public void PlayClip(AudioClip clip, AudioSource src)
+    {
+        //src.pitch = Random.Range(minPitch, maxPitch);
+        src.clip = clip;
+        src.Play();
     }
 }

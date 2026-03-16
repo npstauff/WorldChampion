@@ -22,4 +22,13 @@ public class ChampionData : ScriptableObject
     public int perfectParryWindow = 150; //The time before an incoming attack during which the champion can perform a perfect parry, in milliseconds
 
     public int stanceBreakTime = 1200; // The time in milliseconds that a champion is in a stance break after being hit by a stance-breaking attack
+
+
+    public AudioClip[] hurtClips;
+
+    public AudioClip parry, perfectParry;
+    public AudioClip perfectDodge;
+
+    [Header("Cosmetics")]
+    public Sprite image;
 }
