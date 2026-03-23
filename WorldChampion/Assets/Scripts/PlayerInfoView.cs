@@ -15,7 +15,7 @@ public class PlayerInfoView : MonoBehaviour
 
     public Slider health, healthBg, stamina;
 
-    public Image championPic;
+    public Image championPic, championMaskedPic;
     public GameObject debugView;
 
     public TMP_Text stateText;
@@ -70,6 +70,10 @@ public class PlayerInfoView : MonoBehaviour
     {
         if (champion != null)
         {
+            health.maxValue = champion.championData.health;
+            healthBg.maxValue = champion.championData.health;
+            stamina.maxValue = champion.championData.stamina;
+
             health.value = champion.currentHealth;
             healthBg.value = Mathf.Lerp(healthBg.value, champion.currentHealth, Time.deltaTime * lerpSpeed);
             stamina.value = champion.currentStamina;
@@ -77,6 +81,7 @@ public class PlayerInfoView : MonoBehaviour
 
             debugView.SetActive(mode == ViewMode.Debug);
             championPic.sprite = champion.championData.image;
+            championMaskedPic.sprite = champion.championData.image;
         }
     }
 }

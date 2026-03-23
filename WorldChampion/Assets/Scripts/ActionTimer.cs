@@ -22,6 +22,13 @@ class SubTimer
         countdownTime = timeInMilliseconds / 1000f; // Convert to seconds
     }
 
+    public SubTimer(float time, Action onComplete)
+    {
+        this.timeInMilliseconds = Mathf.RoundToInt(time * 1000);
+        OnComplete = onComplete;
+        countdownTime = time; // Convert to seconds
+    }
+
     public void Tick()
     {
         countdownTime -= Time.deltaTime;
@@ -50,9 +57,20 @@ public class ActionTimer : MonoBehaviour
         timerAction = new SubTimer(timeInMilliseconds, onComplete);
     }
 
+    public void RunTimer(float time, Action onComplete)
+    {
+        timerAction = new SubTimer(time, onComplete);
+    }
+
     public int RunParallelTimer(int timeInMilliseconds, Action onComplete)
     {
         parallels.Add(new SubTimer(timeInMilliseconds, onComplete));
+        return parallels.Count - 1;
+    }
+
+    public int RunParallelTimer(float time, Action onComplete)
+    {
+        parallels.Add(new SubTimer(time, onComplete));
         return parallels.Count - 1;
     }
 

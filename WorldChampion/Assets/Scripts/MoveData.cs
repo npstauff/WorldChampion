@@ -1,6 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum EffectHand
+{
+    Left,
+    Right
+}
+
 [CreateAssetMenu(fileName = "MoveData", menuName = "Scriptable Objects/MoveData")]
 //[System.Serializable]
 public class MoveData : ScriptableObject
@@ -30,6 +36,11 @@ public class MoveData : ScriptableObject
     public List<MoveProperty> properties = new List<MoveProperty>();
     public int hyperArmorActiveFramesStart;
     public bool isStanceBreak;
+
+    public EffectHand hand;
+    [Header("Movement")]
+    public bool hasForwardMovement;
+    public float forwardMovement;
 
     [Header("Follow-Up Options")]
 
@@ -76,6 +87,13 @@ public class MoveData : ScriptableObject
     public bool HasProperty(MoveProperty prop)
     {
         return properties.Contains(prop);
+    }
+
+    public float ForwardMovementPerFrame()
+    {
+        float totalTime = timeToComplete / 1000f;
+        float movement = forwardMovement;
+        return movement * (Time.deltaTime / totalTime);
     }
 }
 

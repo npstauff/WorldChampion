@@ -34,6 +34,8 @@ public class PlayerEffectManager : MonoBehaviour
 
     List<Material> normalMaterials = new List<Material>();
 
+    bool dead = false;
+
     private void Awake()
     {
         mpb = new MaterialPropertyBlock();
@@ -43,6 +45,7 @@ public class PlayerEffectManager : MonoBehaviour
 
     public void Apply()
     {
+        if (dead) return;
         skinnedMeshRenderer.SetPropertyBlock(mpb, materialIndex);
         skinnedMeshRenderer.SetPropertyBlock(hMpb, hyperArmorIndex);
         particleRenderer.SetPropertyBlock(pMbp);
@@ -50,12 +53,14 @@ public class PlayerEffectManager : MonoBehaviour
 
     public void Die()
     {
+        dead = true;
         normalMaterials = skinnedMeshRenderer.materials.ToList();
         skinnedMeshRenderer.materials = new Material[] { deathGlow };
     }
 
     public void ClearGlow()
     {
+        if (dead) return;
         mpb.Clear();
         hMpb.Clear();
         glowParticles.Clear();

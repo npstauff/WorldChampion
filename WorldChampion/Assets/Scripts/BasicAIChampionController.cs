@@ -90,9 +90,12 @@ public class BasicAIChampionController : MonoBehaviour
 
     public void CompleteAttack(MoveType moveToPerform)
     {
-        if (champion.AvailableMoves.Where(m => m.moveType == moveToPerform).Count() > 0)
+        if (champion.currentState == ChampionState.Idle || champion.currentState == ChampionState.Recovery)
         {
-            champion.OnMovePerformed(moveToPerform);
+            if (champion.AvailableMoves.Where(m => m.moveType == moveToPerform).Count() > 0)
+            {
+                champion.OnMovePerformed(moveToPerform);
+            }
         }
     }
 }

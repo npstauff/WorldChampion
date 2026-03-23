@@ -23,6 +23,9 @@ MonoBehaviour:
   properties: 
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 1
+  hand: 1
+  hasForwardMovement: 1
+  forwardMovement: 0.2
   chainCondition: 1
   followUpOptions:
   - {fileID: 11400000, guid: 7794cd4f7c7f4fc41904a689b7fcbbde, type: 2}
@@ -32,8 +35,8 @@ MonoBehaviour:
   voicelines:
   - {fileID: 8300000, guid: a8e4f14023c06b34a9ccda4ae9d0f3af, type: 3}
   voicelineChance: 0.7
-  animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
-  hitFrameStart: 70
+  animationClip: {fileID: 7400000, guid: 60aa18184ac5afd418be90abd2805557, type: 2}
+  hitFrameStart: 35
   headGlow: 1
   armGlow: 1
   legGlow: 0

@@ -19,10 +19,13 @@ MonoBehaviour:
   damage: 0
   timeToComplete: 550
   staminaCost: 12
-  knockback: 0
+  knockback: 0.2
   properties: 
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 0
+  hand: 0
+  hasForwardMovement: 1
+  forwardMovement: 0.2
   chainCondition: 1
   followUpOptions:
   - {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
@@ -30,8 +33,8 @@ MonoBehaviour:
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
-  animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
-  hitFrameStart: 70
+  animationClip: {fileID: 7400000, guid: ccfb15662e804f24eb1ac8e6b6367c5b, type: 2}
+  hitFrameStart: 35
   headGlow: 0.131
   armGlow: 1
   legGlow: 0

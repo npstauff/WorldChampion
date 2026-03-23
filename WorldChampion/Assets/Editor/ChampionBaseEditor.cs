@@ -36,9 +36,13 @@ public class ChampionBaseEditor : Editor
         }
         EditorGUILayout.EndVertical();
 
-        if (GUILayout.Button("Select Particle Effects"))
+        if (GUILayout.Button("Select Left Particle Effects"))
         {
-            Selection.activeGameObject = champion.parryEffect.gameObject;
+            Selection.activeGameObject = champion.GetParryEffect(EffectHand.Left).gameObject;
+        }
+        if (GUILayout.Button("Select Right Particle Effects"))
+        {
+            Selection.activeGameObject = champion.GetParryEffect(EffectHand.Right).gameObject;
         }
         if (GUILayout.Button("Invert"))
         {

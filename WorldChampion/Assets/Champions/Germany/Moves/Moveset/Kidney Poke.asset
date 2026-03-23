@@ -28,5 +28,9 @@ MonoBehaviour:
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
-  animationClip: {fileID: 7400000, guid: 6f7e81d99a3d65c44b83804a200a9ab9, type: 2}
-  hitFrameStart: 70
+  animationClip: {fileID: 7400000, guid: f646ffcd737977f4bada9a8bea1dacc1, type: 2}
+  hitFrameStart: 33
+  headGlow: 0
+  armGlow: 0
+  legGlow: 0
+  glowColor: {r: 1, g: 0.6470588, b: 0, a: 1}

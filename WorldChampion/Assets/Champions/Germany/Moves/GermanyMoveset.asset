@@ -17,4 +17,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 56126b369dec71441b29793a68fd0657, type: 2}
   - {fileID: 11400000, guid: cdd3db48cb015134d94a228193aff9ad, type: 2}
   parryCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
-  dodgeCounter: {fileID: 11400000, guid: 7aec3de4528293c43b4ee7cf8b1fae71, type: 2}
+  dodgeCounter: {fileID: 11400000, guid: 28601c2adb797ea47a6616aef7a9ba0a, type: 2}
