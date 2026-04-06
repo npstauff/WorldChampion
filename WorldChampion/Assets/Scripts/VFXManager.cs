@@ -75,10 +75,10 @@ public class VFXManager : MonoBehaviour
         hitEffect.transform.position = t.position;
 
         ParticleSystem ps = hitEffect.GetComponent<ParticleSystem>();
-        VisualEffect effect = ps.GetComponent<VisualEffect>();
+        VisualEffect effect = ps.transform.Find("Shockwave").GetComponent<VisualEffect>();
 
         ps.Play();
-        //effect.Play();
+        effect.Play();
     }
 
     public void ParryReaction(ParryType parryType)

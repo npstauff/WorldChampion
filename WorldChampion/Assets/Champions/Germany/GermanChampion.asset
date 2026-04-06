@@ -15,9 +15,12 @@ MonoBehaviour:
   championName: Johan
   championDescription: So germany wow
   championClass: 2
-  hitstunAnimation: {fileID: 7400000, guid: 9430ca8ca70d0164db081d70262f9a6e, type: 2}
-  dodgeAnimation: {fileID: 7400000, guid: 48a75511330b5874a9b71e9b7b8ee693, type: 2}
-  parryAnimation: {fileID: 7400000, guid: f8e3f82c7d3f6f24998ab607e615cbe4, type: 2}
+  moveset: {fileID: 11400000, guid: ca905126dbfc76a4b893800fd1b22ec0, type: 2}
+  prefab: {fileID: 2143702648382652113, guid: e9288f15f17ab2d4dbea82407e8c0720, type: 3}
+  hitstunAnimation: {fileID: 7400000, guid: ff7fb735a69415041a908ad7ab9bc00e, type: 2}
+  hitstunAnimationUnique: {fileID: 7400000, guid: 0f327b50699a2c747b5d41409681671c, type: 2}
+  dodgeAnimation: {fileID: 7400000, guid: c342dfa416f3afe46aa8de6a124fd091, type: 2}
+  parryAnimation: {fileID: 7400000, guid: a00ff2be145edf5448dec3fce8a1f765, type: 2}
   health: 140
   stamina: 100
   dodgeLength: 500
@@ -26,7 +29,7 @@ MonoBehaviour:
   counterWindow: 350
   parryWindow: 300
   perfectParryWindow: 150
-  stanceBreakTime: 1500
+  stanceBreakTime: 2500
   hurtClips:
   - {fileID: 8300000, guid: 1a540927694f67642bbfb544a5142495, type: 3}
   - {fileID: 8300000, guid: 9b0999e746fbd68409cd3fd4c70d1d7d, type: 3}
@@ -34,4 +37,5 @@ MonoBehaviour:
   parry: {fileID: 8300000, guid: dc3c3b5241f3f44468e9ad8c22373f01, type: 3}
   perfectParry: {fileID: 8300000, guid: 9e9b5fa14ebad044e8cf1b365d9da191, type: 3}
   perfectDodge: {fileID: 8300000, guid: 73f39014bc39897409d99c67cf703ac0, type: 3}
-  image: {fileID: 21300000, guid: 45cf6f7ead1bc1740ab51edcf0dfa72d, type: 3}
+  image: {fileID: 21300000, guid: d44de4b838610b54e88f33b39bcefbd2, type: 3}
+  flag: {fileID: 21300000, guid: 6e22c0989b3790f4fb09b36dc1b5fbe6, type: 3}

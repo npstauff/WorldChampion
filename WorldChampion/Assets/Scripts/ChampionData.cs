@@ -6,7 +6,10 @@ public class ChampionData : ScriptableObject
     public string championName;
     public string championDescription;
     public ChampionClass championClass;
+    public Moveset moveset;
+    public GameObject prefab;
     public AnimationClip hitstunAnimation;
+    public AnimationClip hitstunAnimationUnique;
     public AnimationClip dodgeAnimation;
     public AnimationClip parryAnimation;
 
@@ -31,4 +34,5 @@ public class ChampionData : ScriptableObject
 
     [Header("Cosmetics")]
     public Sprite image;
+    public Sprite flag;
 }

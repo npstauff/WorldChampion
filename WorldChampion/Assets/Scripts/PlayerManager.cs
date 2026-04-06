@@ -1,3 +1,4 @@
+using NaughtyAttributes;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,6 +10,8 @@ public class PlayerManager : MonoBehaviour
 
     public PlayerInfoView[] playerInfoViews;
 
+    public bool playersExistOnStart;
+
     private void OnEnable()
     {
         if (Instance != null && Instance != this)
@@ -19,12 +22,55 @@ public class PlayerManager : MonoBehaviour
         Instance = this;
     }
 
-    List<ChampionBase> players = new List<ChampionBase>();
+    [ReadOnly]
+    public List<ChampionBase> players = new List<ChampionBase>();
     public Transform[] spawnPoints;
+
+    private void Start()
+    {
+        if (playersExistOnStart)
+        {
+            FindPlayers();
+        }
+        else
+        {
+            UseDataSaver();
+        }
+    }
+
+    public void UseDataSaver()
+    {
+        foreach (ChampionDataSaver.PlayerInputData data in ChampionDataSaver.Instance.players)
+        {
+            PlayerInput player = PlayerInput.Instantiate(data.championPrefab, data.playerIndex, data.controlScheme, -1, data.devices);
+            OnPlayerJoined(player);
+        }
+    }
+
+    public void FindPlayers()
+    {
+        ChampionBase[] champions = FindObjectsByType<ChampionBase>(FindObjectsSortMode.InstanceID);
+        if (champions.Length != spawnPoints.Length)
+        {
+            Debug.LogError("Number of champions in scene does not match number of spawn points!");
+        }
+        else
+        {
+            AddPlayer(champions[0]);
+            AddPlayer(champions[1]);
+        }
+    }
+
 
     public void OnPlayerJoined(PlayerInput playerInput)
     {
+        Debug.Log("Player Joined: " + playerInput.gameObject.name);
         ChampionBase champion = playerInput.gameObject.GetComponent<ChampionBase>();
+        AddPlayer(champion);
+    }
+
+    public void AddPlayer(ChampionBase champion)
+    {
         players.Add(champion);
         champion.transform.position = spawnPoints[players.Count - 1].position;
         SetPlayerInfo();

@@ -24,7 +24,7 @@ MonoBehaviour:
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 0
   hand: 0
-  hasForwardMovement: 1
+  hasForwardMovement: 0
   forwardMovement: 0.2
   chainCondition: 1
   followUpOptions:
@@ -33,9 +33,9 @@ MonoBehaviour:
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
+  windupSFX:
+  - {fileID: 8300000, guid: fcaefab43255dd9448e0076f36882cab, type: 3}
+  hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
   animationClip: {fileID: 7400000, guid: ccfb15662e804f24eb1ac8e6b6367c5b, type: 2}
   hitFrameStart: 35
-  headGlow: 0.131
-  armGlow: 1
-  legGlow: 0
-  glowColor: {r: 4.237095, g: 1.3145287, b: 0, a: 1}
+  _glowEffect: {fileID: 11400000, guid: 1aa190805c8cfba49b84b628a99f5981, type: 2}

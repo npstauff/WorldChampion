@@ -36,7 +36,8 @@ public class BasicAIChampionController : MonoBehaviour
                     DoAttack();
                     break;
                 case BasicAIBehavior.Parry:
-                    DoParry(opponent);
+                    if (champion.currentState == ChampionState.Idle || champion.currentState == ChampionState.Recovery)
+                        DoParry(opponent);
                     break;
                 case BasicAIBehavior.Dodge:
                     Dodge(opponent);

@@ -51,26 +51,40 @@ public class MoveData : ScriptableObject
 
     public List<MoveData> followUpOptions = new List<MoveData>();
 
-    [Header("Voicelines")]
+    [Header("Voicelines/Audio")]
     public bool hasVoiceline;
     public List<AudioClip> voicelines = new List<AudioClip>();
 
     [Range(0f, 1f)]
     public float voicelineChance; // Chance out of 1 that a voiceline will play when this move is executed
+    public List<AudioClip> windupSFX;
+    public ClipCollection hitSFX;
 
     [Header("Animation")]
     public AnimationClip animationClip;
     public int hitFrameStart;
 
-    [Header("Glow")]
-    [Range(0f, 1f)]
-    public float headGlow = 0f;
-    [Range(0f, 1f)]
-    public float armGlow = 0f;
-    [Range(0f, 1f)]
-    public float legGlow = 0f;
-    [ColorUsage(true, true)]
-    public Color glowColor = Color.orange;
+    public Glow _glowEffect;
+
+    public Glow GlowEffect
+    {
+        get
+        {
+            if (_glowEffect == null)
+            {
+                _glowEffect = Resources.Load<Glow>("DefaultGlow");
+            }
+            return _glowEffect;
+        }
+
+        set
+        {
+            if (_glowEffect != value)
+            {
+                _glowEffect = value;
+            }
+        }
+    }
 
     public MoveData GetMove(MoveType moveType, ChainCondition condition)
     {

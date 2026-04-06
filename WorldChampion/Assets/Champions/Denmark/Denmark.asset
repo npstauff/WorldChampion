@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c397f5691e85ec246991def954c13700, type: 3}
+  m_Name: Denmark
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championName: August
+  championDescription: Fistfighter, high defensive capabilities
+  championClass: 0
+  moveset: {fileID: 11400000, guid: 9be9024595498cd439d687ac79955916, type: 2}
+  prefab: {fileID: 8476477258712545372, guid: 3a695311d50818f4c9ecb17c68e233c8, type: 3}
+  hitstunAnimation: {fileID: 7400000, guid: 9430ca8ca70d0164db081d70262f9a6e, type: 2}
+  hitstunAnimationUnique: {fileID: 7400000, guid: 0f327b50699a2c747b5d41409681671c, type: 2}
+  dodgeAnimation: {fileID: 7400000, guid: 48a75511330b5874a9b71e9b7b8ee693, type: 2}
+  parryAnimation: {fileID: 7400000, guid: f8e3f82c7d3f6f24998ab607e615cbe4, type: 2}
+  health: 130
+  stamina: 100
+  dodgeLength: 500
+  dodgeWindow: 300
+  perfectDodgeWindow: 150
+  counterWindow: 200
+  parryWindow: 300
+  perfectParryWindow: 150
+  stanceBreakTime: 2500
+  hurtClips: []
+  parry: {fileID: 8300000, guid: dc3c3b5241f3f44468e9ad8c22373f01, type: 3}
+  perfectParry: {fileID: 8300000, guid: 9e9b5fa14ebad044e8cf1b365d9da191, type: 3}
+  perfectDodge: {fileID: 8300000, guid: 73f39014bc39897409d99c67cf703ac0, type: 3}
+  image: {fileID: 21300000, guid: 47d4b23090249374e81335ea5a5a062f, type: 3}
+  flag: {fileID: 21300000, guid: 1dae4e56a64a8134393df311caa3f97c, type: 3}

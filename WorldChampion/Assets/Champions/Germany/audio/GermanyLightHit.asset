@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bef9a3acf88384d95a97b36b29a605, type: 3}
+  m_Name: GermanyLightHit
+  m_EditorClassIdentifier: Assembly-CSharp::ClipCollection
+  collection:
+  - {fileID: 8300000, guid: 119eab4df0cb16b4e96737f1132faf1e, type: 3}
+  - {fileID: 8300000, guid: c07ff774a2536364a8e73e931fbd7330, type: 3}
+  - {fileID: 8300000, guid: 8567f9ce57684694f97cc491f973dc94, type: 3}
+  - {fileID: 8300000, guid: 2dc7b55e3ba64e844b4d919b658091d5, type: 3}
+  - {fileID: 8300000, guid: 265c8c69d046ef145950e80f4bed8a0a, type: 3}
+  - {fileID: 8300000, guid: 15b9dc526182fdd4bb201e06d0663be3, type: 3}
+  - {fileID: 8300000, guid: fa93eab8c5ffc614793772d70be7aa35, type: 3}

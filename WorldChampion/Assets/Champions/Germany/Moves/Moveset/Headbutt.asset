@@ -31,9 +31,8 @@ MonoBehaviour:
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
+  windupSFX: []
+  hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
   animationClip: {fileID: 7400000, guid: b261a7bd9d820c441974aa8edc50ad96, type: 2}
   hitFrameStart: 28
-  headGlow: 1
-  armGlow: 0.2
-  legGlow: 0
-  glowColor: {r: 4.3865156, g: 1.3779631, b: 0, a: 1}
+  _glowEffect: {fileID: 11400000, guid: c497671e6ea6cad4ba3def0b3e795444, type: 2}

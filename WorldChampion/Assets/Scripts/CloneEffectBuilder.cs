@@ -6,7 +6,7 @@ public class CloneEffectBuilder : MonoBehaviour
     {
         get
         {
-            return transform.root.GetComponent<ChampionBase>().modelReferencer.skinnedMeshRenderer;
+            return transform.root.GetComponent<ChampionBase>().ModelReferencer.skinnedMeshRenderer;
         }
     }
     public Material echoMat;

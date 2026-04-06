@@ -14,6 +14,7 @@ public class ChampionBaseEditor : Editor
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         EditorGUILayout.LabelField("Current State", EditorStyles.boldLabel);
         EditorGUILayout.LabelField(champion.currentState.ToString());
+        EditorGUILayout.LabelField("Can Buffer: " + champion.CanBufferMove);
 
         EditorGUILayout.LabelField("Time Remaining on Action Timer", EditorStyles.boldLabel);
         EditorGUILayout.LabelField(champion.actionTimer.TimeInMillisecondsRemaining.ToString());
