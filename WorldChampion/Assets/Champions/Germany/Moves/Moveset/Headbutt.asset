@@ -33,6 +33,6 @@ MonoBehaviour:
   voicelineChance: 0
   windupSFX: []
   hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
-  animationClip: {fileID: 7400000, guid: b261a7bd9d820c441974aa8edc50ad96, type: 2}
+  animationClip: {fileID: 7400000, guid: a0fa08026fe5351418cce09614f779b8, type: 2}
   hitFrameStart: 28
   _glowEffect: {fileID: 11400000, guid: c497671e6ea6cad4ba3def0b3e795444, type: 2}

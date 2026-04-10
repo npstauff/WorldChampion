@@ -20,7 +20,8 @@ public enum ChampionState
     Parry,
     Dodge,
     Trapped,
-    GameOver
+    GameOver,
+    FullGuard
 }
 
 public enum RecoveryType
@@ -72,6 +73,14 @@ public abstract class ChampionBase : MonoBehaviour
     float moveSpeed = 1.5f;
     public float staminaRegen = 5f;
     public float staminaRegenDelay = 1f;
+
+    public int PlayerIndex
+    {
+        get
+        {
+            return PlayerManager.Instance.players.IndexOf(this);
+        }
+    }
 
     [Header("State")]
     [HideInInspector]
@@ -144,11 +153,27 @@ public abstract class ChampionBase : MonoBehaviour
     float knockBackDistance;
     public int knockBackTimeMs = 600;
 
+    [HideInInspector]
+    public int numParries;
+
+    [HideInInspector]
+    public int numDodges;
+
+    [HideInInspector]
+    public int damageTaken;
     PlayerEffectManager playerGlowManager
     {
         get
         {
             return ModelReferencer.effectManager;
+        }
+    }
+
+    bool InIdleOrRecovery
+    {
+        get
+        {
+            return currentState == ChampionState.Idle || currentState == ChampionState.Recovery;
         }
     }
 
@@ -288,6 +313,9 @@ public abstract class ChampionBase : MonoBehaviour
         _animatorOverrideController["HitstunUnique"] = championData.hitstunAnimationUnique;
         _animatorOverrideController["Dodge"] = championData.dodgeAnimation;
         _animatorOverrideController["Parry"] = championData.parryAnimation;
+        _animatorOverrideController["Idle"] = championData.idle;
+        _animatorOverrideController["Walking"] = championData.walkCycle;
+        modelAnimator.SetFloat("WalkMultiplier", championData.walkSpeed);
     }
 
     public void SetMovesToOpeners()
@@ -384,10 +412,16 @@ public abstract class ChampionBase : MonoBehaviour
             if (currentStamina >= championData.stamina && isOutOfStamina)
             {
                 isOutOfStamina = false;
+                modelAnimator.SetFloat("WalkMultiplier", championData.walkSpeed);
             }
         }
 
         OOSIcon.SetActive(isOutOfStamina);
+
+        if (currentState == ChampionState.FullGuard)
+        {
+            SubtractStamina(championData.fullGuard.staminaDrainSpeed * Time.deltaTime);
+        }
     }
 
     public void OnMovePerformed(MoveType type)
@@ -479,6 +513,25 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
+    public void EnterFullGuard()
+    {
+        if (InIdleOrRecovery && !isOutOfStamina && championData.hasFullGuard)
+        {
+            SubtractStamina(championData.fullGuard.staminaEntryCost);
+            SetCurrentState(ChampionState.FullGuard);
+            modelAnimator.SetBool("FullGuard", true);
+        }
+    }
+
+    public void ExitFullGuard()
+    {
+        if (currentState == ChampionState.FullGuard)
+        {
+            ResetToIdle(resetMoves: false);
+        }
+        modelAnimator.SetBool("FullGuard", false);
+    }
+
     public void CheckProperties()
     {
         if (currentProps.Contains(MoveProperty.Hyperarmor))
@@ -517,6 +570,8 @@ public abstract class ChampionBase : MonoBehaviour
 
         if (Opponent(out ChampionBase opponent))
         {
+            numParries++;
+            CrowdManager.Instance.CrowdExcitement(type == ParryType.Normal ? CrowdLevel.Medium : CrowdLevel.High, PlayerIndex);
             voicelineController.PlayParry(type);
             DoParryAnim(type, opponent);
             opponent.DoParriedAnim(type);
@@ -655,7 +710,7 @@ public abstract class ChampionBase : MonoBehaviour
         modelAnimator.SetTrigger("StanceBreak");
         VFXManager.CreateShockwave(center.transform.position, 0.4f, 3.2f);
         audioController.PlayStanceBreak();
-        slashParticle.Play();
+        SlashEffect();
         actionTimer.RunTimer(championData.stanceBreakTime, () =>
         {
             modelAnimator.SetTrigger("EndStanceBreak");
@@ -692,15 +747,18 @@ public abstract class ChampionBase : MonoBehaviour
             Debug.Log($"Time since dodge: {dodgeTimeInMs} ms");
             if (Mathf.Abs(dodgeTimeInMs - championData.perfectDodgeWindow) <= 10 || dodgeTimeInMs <= championData.perfectDodgeWindow)
             {
+                numDodges++;
                 DoPerfectDodge(opponent);
                 Debug.Log("Perfect Dodge!");
             }
             else if (Mathf.Abs(dodgeTimeInMs - championData.dodgeWindow) <= 10 || dodgeTimeInMs <= championData.dodgeWindow)
             {
+                numDodges++;
                 // Successful dodge, no hitstun or damage
                 opponent.SetCanChain(false);
                 //dodgeParticles.Play();
                 Debug.Log("Successful Dodge!");
+                CrowdManager.Instance.CrowdExcitement(CrowdLevel.Low, PlayerIndex);
             }
             else
             {
@@ -715,8 +773,13 @@ public abstract class ChampionBase : MonoBehaviour
                 Debug.Log("Dodge Failed!");
             }
         }
+        else if (currentState == ChampionState.FullGuard && incomingMove.moveType != MoveType.Unique)
+        {
+            FullGuardBlockSuccessfull(opponent);
+        }
         else
         {
+            ToggleFullGuardAnimationState(false);
             if (incomingMove.isStanceBreak)
             {
                 StanceBreak();
@@ -728,6 +791,39 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
+    public void FullGuardBlockSuccessfull(ChampionBase opponent)
+    {
+        VFXManager.CreateShockwave(GetParryEffect(EffectHand.Right).transform.position, 0.25f, 3.2f, 7);
+        VFXManager.ParryReaction(ParryType.Normal);
+        opponent.EnterHitstun(MoveType.Unique);
+        opponent.Knockback(0.2f);
+        SlashEffect(GetParryEffect(EffectHand.Right).transform.position);
+        audioController.PlayParry(ParryType.Normal);
+        SetAvailableMoves(championData.fullGuard.followUp);
+        canChainInCurrentRecovery = true;
+        //ToggleFullGuardAnimationState(false);
+        actionTimer.RunTimer(championData.fullGuard.followUp.timeToComplete + 400, () =>
+        {
+            SetAvailableMoves();
+        });
+    }
+
+    public void ToggleFullGuardAnimationState(bool toggle)
+    {
+        modelAnimator.SetBool("FullGuard", toggle);
+    }
+
+    public void SlashEffect()
+    {
+        SlashEffect(Vector3.zero);
+    }
+
+    public void SlashEffect(Vector3 position)
+    {
+        slashParticle.transform.position = position;
+        slashParticle.Play();
+    }
+
     public void TakeDamage(MoveData incomingMove)
     {
         if (Opponent(out ChampionBase opp))
@@ -735,8 +831,12 @@ public abstract class ChampionBase : MonoBehaviour
             VFXManager.PlayHitEffect(opp.GetHitEffect(incomingMove.hand).transform);
             opp.audioController.PlayMoveHit(Instantiate(incomingMove));
         }
+        damageTaken += (int)incomingMove.damage;
         currentHealth -= incomingMove.damage;
-
+        if (Random.value > 0.7f)
+        {
+            CrowdManager.Instance.CrowdExcitement(CrowdLevel.Low, PlayerIndex == 0 ? 1 : 0);
+        }
         if (currentHealth <= 0 && mortal)
         {
             Die();
@@ -781,6 +881,14 @@ public abstract class ChampionBase : MonoBehaviour
             opponent.OpponentDied();
         }
         playerGlowManager.Die();
+
+        actionTimer.RunTimer(3f, () =>
+        {
+            Time.timeScale = 1f;
+            CameraManager.I.ToggleDeathCam(false);
+            PlayerManager.Instance.EndMatch(opponent, this);
+            playerGlowManager.ReturnToNormalMat();
+        });
     }
 
     public void OpponentDied()
@@ -855,6 +963,7 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void DoPerfectDodge(ChampionBase opponent)
     {
+        CrowdManager.Instance.CrowdExcitement(CrowdLevel.High, PlayerIndex);
         _availableMoves.Clear();
         _availableMoves.Add(Instantiate(moveset.dodgeCounter));
         voicelineController.PlayDodge();
@@ -965,6 +1074,8 @@ public abstract class ChampionBase : MonoBehaviour
         {
             currentStamina = 0;
             isOutOfStamina = true;
+            modelAnimator.SetFloat("WalkMultiplier", championData.walkSpeed / 2);
+            ExitFullGuard();
         }
     }
 
@@ -1037,6 +1148,15 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
+    public void SetAvailableMoves(params MoveData[] moves)
+    {
+        _availableMoves = new List<MoveData>();
+        foreach (MoveData move in moves)
+        {
+            _availableMoves.Add(Instantiate(move));
+        }
+    }
+
     public void SetAvailableMoves()
     {
         if (_currentMove == null)
@@ -1052,11 +1172,12 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
-    public void ResetToIdle()
+    public void ResetToIdle(bool resetMoves = true)
     {
         SetCurrentState(ChampionState.Idle);
         currentMoveCompleted = false;
-        SetMovesToOpeners();
+        if (resetMoves)
+            SetMovesToOpeners();
     }
 
     private void OnDrawGizmos()

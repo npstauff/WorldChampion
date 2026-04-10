@@ -1,18 +1,34 @@
+using NaughtyAttributes;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ChampionData", menuName = "Scriptable Objects/ChampionData")]
 public class ChampionData : ScriptableObject
 {
+    [Header("General Info")]
     public string championName;
     public string championDescription;
     public ChampionClass championClass;
+
+    [Header("Combat Data")]
     public Moveset moveset;
+    public bool hasFullGuard;
+    [ShowIf("hasFullGuard")]
+    public FullGuard fullGuard;
+
+    [Header("Prefab")]
     public GameObject prefab;
+
+    [Header("Animations")]
     public AnimationClip hitstunAnimation;
     public AnimationClip hitstunAnimationUnique;
     public AnimationClip dodgeAnimation;
     public AnimationClip parryAnimation;
+    public AnimationClip idle;
+    public AnimationClip walkCycle;
+    public float walkSpeed = 1f;
 
+
+    [Header("Timing Info")]
     public int health = 100;
     public int stamina = 100;
     public int dodgeLength = 500; // In milliseconds
@@ -26,7 +42,7 @@ public class ChampionData : ScriptableObject
 
     public int stanceBreakTime = 1200; // The time in milliseconds that a champion is in a stance break after being hit by a stance-breaking attack
 
-
+    [Header("Audio")]
     public AudioClip[] hurtClips;
 
     public AudioClip parry, perfectParry;

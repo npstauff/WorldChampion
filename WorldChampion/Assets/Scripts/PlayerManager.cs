@@ -1,5 +1,6 @@
 using NaughtyAttributes;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -11,6 +12,23 @@ public class PlayerManager : MonoBehaviour
     public PlayerInfoView[] playerInfoViews;
 
     public bool playersExistOnStart;
+
+    public Matchup[] matchupPairs;
+
+    public AudioSource matchupPlayer;
+
+    public bool doMatchups = true;
+    public bool doCountdown = true;
+
+    public ChampionBase winner, loser;
+
+    ActionTimer Timer
+    {
+        get
+        {
+            return GetComponent<ActionTimer>();
+        }
+    }
 
     private void OnEnable()
     {
@@ -28,6 +46,7 @@ public class PlayerManager : MonoBehaviour
 
     private void Start()
     {
+        CrowdManager.Instance.ContinualExcitement(0.9f);
         if (playersExistOnStart)
         {
             FindPlayers();
@@ -36,6 +55,12 @@ public class PlayerManager : MonoBehaviour
         {
             UseDataSaver();
         }
+
+    }
+
+    public void StartGame()
+    {
+        CheckMatchup();
     }
 
     public void UseDataSaver()
@@ -77,7 +102,108 @@ public class PlayerManager : MonoBehaviour
         if (players.Count > 1)
         {
             champion.Invert();
+
         }
+    }
+
+    public void CheckMatchup()
+    {
+        foreach (Matchup pair in matchupPairs)
+        {
+            ChampionData[] pdata = new ChampionData[] { pair.player1.data, pair.player2.data };
+            ChampionData[] curdata = new ChampionData[] { players[0].championData, players[1].championData };
+            if (pdata.Contains(curdata[0]) && pdata.Contains(curdata[1]) && doMatchups)
+            {
+                PlayMatchup(pair);
+                return;
+            }
+        }
+        BeginCountdown();
+    }
+
+    public void ActivatePlayers()
+    {
+        CrowdManager.Instance.DecayExcitement();
+        foreach (var p in players)
+        {
+            var control = p.GetComponent<PlayerControl>();
+            if (control != null)
+            {
+                control.active = true;
+            }
+        }
+    }
+
+    public void DeactivatePlayers()
+    {
+        foreach (var p in players)
+        {
+            var control = p.GetComponent<PlayerControl>();
+            if (control != null)
+            {
+                control.active = false;
+            }
+        }
+    }
+
+    public void EndMatch(ChampionBase winner, ChampionBase loser)
+    {
+        this.winner = winner;
+        this.loser = loser;
+        DeactivatePlayers();
+        CrowdManager.Instance.ContinualExcitement(1f);
+        Timer.RunTimer(4f, () =>
+        {
+            UiManager.I.ShowWinScreen();
+        });
+        //UiManager.I.EndMatch(players[0].championData, players[1].championData);
+    }
+
+    public void PlayMatchup(Matchup pair)
+    {
+        ChampionBase first = players.Where((p) =>
+        {
+            return pair.player1.data == p.championData;
+        }).ToList()[0];
+        ChampionBase second = players.Where((p) =>
+        {
+            return pair.player2.data == p.championData;
+        }).ToList()[0];
+        UiManager.I.matchupView.gameObject.SetActive(true);
+        UiManager.I.matchupView.SetDetails(pair, true);
+        CameraManager.I.SetTargets(first);
+        Timer.RunTimer(0.5f, () =>
+        {
+            AudioClip clip = pair.player1.line;
+            matchupPlayer.PlayOneShot(clip);
+            Timer.RunTimer(clip.length + 0.2f, () =>
+            {
+
+                UiManager.I.matchupView.SetDetails(pair, false);
+                CameraManager.I.SetTargets(second);
+                Timer.RunTimer(0.5f, () =>
+                {
+                    AudioClip clip = pair.player2.line;
+                    matchupPlayer.PlayOneShot(clip);
+                    Timer.RunTimer(clip.length + 0.2f, () =>
+                    {
+                        UiManager.I.matchupView.gameObject.SetActive(false);
+                        CameraManager.I.SetTargets();
+                        BeginCountdown();
+                    });
+                });
+            });
+        });
+    }
+
+    public void BeginCountdown()
+    {
+        if (!doCountdown)
+        {
+            ActivatePlayers();
+            return;
+        }
+        UiManager.I.countdown.SetActive(true);
     }
 
     [NaughtyAttributes.Button("Reset (Debug)")]

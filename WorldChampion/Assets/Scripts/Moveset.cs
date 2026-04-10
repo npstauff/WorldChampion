@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Moveset", menuName = "Scriptable Objects/Moveset")]
@@ -24,7 +25,7 @@ public class Moveset : ScriptableObject
         AddMoves(parryCounter, moves);
         AddMoves(dodgeCounter, moves);
 
-        return moves;
+        return moves.Distinct().ToList();
     }
 
     public void AddMoves(MoveData move, List<MoveData> moves)

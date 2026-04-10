@@ -1,3 +1,6 @@
+
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class CameraManager : MonoBehaviour
@@ -22,19 +25,34 @@ public class CameraManager : MonoBehaviour
     public float padding = 1f;
     public float lerpSpeed = 0.5f;
 
+    List<ChampionBase> targets = new List<ChampionBase>();
+
     public void ToggleDeathCam(bool toggle)
     {
         mainCamera.gameObject.SetActive(!toggle);
         deathCamera.gameObject.SetActive(toggle);
     }
 
+    public void SetTargets()
+    {
+        targets = FindObjectsByType<ChampionBase>(FindObjectsSortMode.None).ToList();
+    }
+
+    public void SetTargets(params ChampionBase[] inc)
+    {
+        this.targets = inc.ToList();
+    }
+
     private void Update()
     {
-        ChampionBase[] contents = FindObjectsByType<ChampionBase>(FindObjectsSortMode.None);
-        if (contents.Length == 0) return;
+        if (targets.Count == 0)
+        {
+            targets = FindObjectsByType<ChampionBase>(FindObjectsSortMode.None).ToList();
+        }
+        if (targets.Count == 0) return;
 
-        Bounds b = new Bounds(contents[0].center.transform.position, Vector3.zero);
-        foreach (ChampionBase c in contents)
+        Bounds b = new Bounds(targets[0].center.transform.position, Vector3.zero);
+        foreach (ChampionBase c in targets)
         {
             b.Encapsulate(c.center.transform.position);
         }

@@ -9,6 +9,9 @@ public class PlayerJoinHandler : MonoBehaviour
 {
 
     List<CharacterSelector> players = new List<CharacterSelector>();
+
+
+
     public CharacterInfoView[] infoViews;
 
     public ChampionData[] champions;

@@ -753,7 +753,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GermanyChampion
   championData: {fileID: 11400000, guid: af05b1d2417e62941bb8130598ab7856, type: 2}
-  moveset: {fileID: 11400000, guid: ca905126dbfc76a4b893800fd1b22ec0, type: 2}
   currentHealth: 0
   currentStamina: 0
   actionTimer: {fileID: 6889930765194754837}
@@ -1268,7 +1267,7 @@ MonoBehaviour:
   fadeTime: 0.6
   effectActive: 0
   timer: {fileID: 278694990626748666}
-  startColor: {r: 0, g: 0.8932605, b: 1, a: 1}
+  startColor: {r: 0, g: 0.8932605, b: 1, a: 0.4}
   endColor: {r: 0, g: 0.8941177, b: 1, a: 0}
   startingOpacity: 0.4
 --- !u!114 &278694990626748666

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 740d5b51f3c4885459375bc0847f82f8, type: 3}
+  m_Name: "t\xE6llerstance"
+  m_EditorClassIdentifier: Assembly-CSharp::FullGuard
+  guardName: "T\xE6ller Stance"
+  followUp: {fileID: 11400000, guid: 28601c2adb797ea47a6616aef7a9ba0a, type: 2}
+  staminaEntryCost: 15
+  staminaDrainSpeed: 40

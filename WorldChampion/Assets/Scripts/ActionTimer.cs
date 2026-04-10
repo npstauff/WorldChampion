@@ -31,7 +31,7 @@ class SubTimer
 
     public void Tick()
     {
-        countdownTime -= Time.deltaTime;
+        countdownTime -= Time.unscaledDeltaTime;
         if (countdownTime <= 0)
         {
             OnComplete?.Invoke();

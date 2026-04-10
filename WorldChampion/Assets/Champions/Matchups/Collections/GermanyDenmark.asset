@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a10abfaa5846ad947b589d9b9747ff65, type: 3}
+  m_Name: GermanyDenmark
+  m_EditorClassIdentifier: Assembly-CSharp::Matchup
+  player1:
+    data: {fileID: 11400000, guid: af05b1d2417e62941bb8130598ab7856, type: 2}
+    line: {fileID: 8300000, guid: 0c296cedc8736b041941d28bafd3b18a, type: 3}
+    textSpoken: "Du erinnerst mich an junge M\xE4nner...laut, stolz und tot."
+  player2:
+    data: {fileID: 11400000, guid: 8af063eb970c1b749aff43c391e66fdd, type: 2}
+    line: {fileID: 8300000, guid: 6728288c63ef2964ea5055dd651a66fe, type: 3}
+    textSpoken: "Slap af, gamle mand\u2014jeg er kun lige ved at varme op."

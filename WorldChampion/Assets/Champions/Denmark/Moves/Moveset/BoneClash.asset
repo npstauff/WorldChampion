@@ -37,4 +37,4 @@ MonoBehaviour:
   hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
   animationClip: {fileID: 7400000, guid: f646ffcd737977f4bada9a8bea1dacc1, type: 2}
   hitFrameStart: 38
-  _glowEffect: {fileID: 0}
+  _glowEffect: {fileID: 11400000, guid: 3cc3c8735f7f1b940ad0c456d98d0848, type: 2}

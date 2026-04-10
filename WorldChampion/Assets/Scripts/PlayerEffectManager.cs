@@ -58,6 +58,12 @@ public class PlayerEffectManager : MonoBehaviour
         skinnedMeshRenderer.materials = new Material[] { deathGlow };
     }
 
+    public void ReturnToNormalMat()
+    {
+        skinnedMeshRenderer.materials = normalMaterials.ToArray();
+        ClearGlow();
+    }
+
     public void ClearGlow()
     {
         if (dead) return;

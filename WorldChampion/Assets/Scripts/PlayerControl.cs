@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerControl : MonoBehaviour
 {
+    [HideInInspector]
+    public bool active = false;
     ChampionBase champion;
 
     ChampionBase Champion
@@ -28,12 +30,31 @@ public class PlayerControl : MonoBehaviour
         //{
         //    moveInput = -moveInput;
         //}
-        Champion.SetMovement(moveInput);
+        if (active)
+        {
+            Champion.SetMovement(moveInput);
+        }
+    }
+
+    public void OnFullGuard(InputValue value)
+    {
+        if (active)
+        {
+            if (value.isPressed)
+            {
+                Champion.EnterFullGuard();
+            }
+            else
+            {
+
+                Champion.ExitFullGuard();
+            }
+        }
     }
 
     public void OnLight(InputValue value)
     {
-        if (value.isPressed)
+        if (value.isPressed && active)
         {
             Champion.OnMovePerformed(MoveType.Light);
         }
@@ -41,7 +62,7 @@ public class PlayerControl : MonoBehaviour
 
     public void OnHeavy(InputValue value)
     {
-        if (value.isPressed)
+        if (value.isPressed && active)
         {
             Champion.OnMovePerformed(MoveType.Heavy);
         }
@@ -49,7 +70,7 @@ public class PlayerControl : MonoBehaviour
 
     public void OnUnique(InputValue value)
     {
-        if (value.isPressed)
+        if (value.isPressed && active)
         {
             Champion.OnMovePerformed(MoveType.Unique);
         }
@@ -57,7 +78,7 @@ public class PlayerControl : MonoBehaviour
 
     public void OnDodge(InputValue value)
     {
-        if (value.isPressed)
+        if (value.isPressed && active)
         {
             Champion.OnDodgePerformed();
         }

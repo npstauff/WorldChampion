@@ -2,8 +2,11 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="NaughtyAttributes.Test.csproj" />
   <Project Path="NaughtyAttributes.Core.csproj" />
+  <Project Path="ParticleImage.csproj" />
   <Project Path="NaughtyAttributes.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="SmartUISelection.csproj" />
+  <Project Path="ParticleImage.Editor.csproj" />
   <Project Path="AudioTool.JD.EditorAudioUtils.Editor.csproj" />
   <Project Path="ImpossibleRobert.Common.Editor.csproj" />
   <Project Path="AudioTool.Editor.csproj" />
