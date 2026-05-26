@@ -12,13 +12,17 @@ public class MovesetView : MonoBehaviour
     public TMP_Text champName;
     public TMP_Text moveName, moveDamage, moveTime, moveStaminaCost, moveDescription;
 
-    public GameObject hyperarmor, bash, undodge, stancebreak;
+    public GameObject hyperarmor, bash, undodge, stancebreak, backBtn;
 
     List<MoveData> moves = new List<MoveData>();
+
+    public TMP_Text championOne, championTwo;
 
     private void OnEnable()
     {
         SetChampion(PlayerManager.Instance.players[0]);
+        championOne.text = PlayerManager.Instance.players[0].championData.championName;
+        championTwo.text = PlayerManager.Instance.players[1].championData.championName;
     }
 
     public void SetChampion(int player)

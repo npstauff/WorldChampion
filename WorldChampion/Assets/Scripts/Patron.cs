@@ -45,6 +45,8 @@ public class Patron : MonoBehaviour
             flagLeft.SetActive(false);
             flagRight.SetActive(false);
         }
+
+        GetComponent<Renderer>().material.color = RandomColor();
     }
 
     public void SetExcitementLevel(float level, int playerIndex)
@@ -65,7 +67,14 @@ public class Patron : MonoBehaviour
         excitementLevel = Mathf.Clamp01(excitementLevel - (Time.deltaTime * decaySpeed));
         if (currentFlag != null)
         {
-            currentFlag.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = PlayerManager.Instance.players[(int)allegience].championData.flag;
+            ChampionBase champ = PlayerManager.Instance.players[(int)allegience];
+            Sprite flag = champ.championData.flag;
+            currentFlag.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = flag;
         }
+    }
+
+    public Color RandomColor()
+    {
+        return new Color(Random.value / 2, Random.value / 2, Random.value / 2);
     }
 }

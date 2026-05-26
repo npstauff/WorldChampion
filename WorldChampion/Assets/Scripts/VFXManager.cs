@@ -1,4 +1,5 @@
 using FirstGearGames.SmoothCameraShaker;
+using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -25,7 +26,22 @@ public class VFXManager : MonoBehaviour
     public Texture2D[] shockwaveRings;
 
     [Header("Hit Effect")]
-    public GameObject hitEffect;
+    public GameObject hitEffectBase;
+    public GameObject hitEffectRing;
+    public GameObject hitEffectMax;
+    public GameObject impactLines;
+
+    public bool doHitStop;
+
+    [ShowIf("doHitStop")]
+    public int hitFreezeTimeMS = 50;
+    [ShowIf("doHitStop")]
+    public int hitStopThreshold = 15;
+    [ShowIf("doHitStop")]
+    public int hitStopScale = 5;
+    [ShowIf("doHitStop")]
+    public int hitStopAddition = 100;
+
 
     public void PlayParryShake()
     {
@@ -69,16 +85,91 @@ public class VFXManager : MonoBehaviour
         shockwaveEffect.Play();
     }
 
-    public void PlayHitEffect(Transform t)
+    public int ScaleHitstop(int damage)
     {
-        GameObject hitEffect = Instantiate(this.hitEffect);
+        if (damage <= hitStopThreshold)
+        {
+            return 0;
+        }
+        int difference = damage - hitStopThreshold;
+        int value = difference / hitStopScale;
+        return Mathf.Clamp(value * 100, 0, 1000);
+    }
+
+    public void PlayHitEffect(Transform t, MoveData incomingMove, ChampionBase hitPlayer)
+    {
+        MoveType type = incomingMove.moveType;
+        GameObject hitEffect = Instantiate(this.hitEffectBase);
         hitEffect.transform.position = t.position;
 
+
+
         ParticleSystem ps = hitEffect.GetComponent<ParticleSystem>();
-        VisualEffect effect = ps.transform.Find("Shockwave").GetComponent<VisualEffect>();
+
+        if (type == MoveType.Unique)
+        {
+            CreateShockwave(t.position, lifeTime: 0.2f, maxSize: 4f);
+        }
+
+        if (type == MoveType.Heavy)
+        {
+            ImpactLines(t);
+            BigRing(t);
+        }
 
         ps.Play();
-        effect.Play();
+
+        if (doHitStop)
+        {
+
+            if (ScaleHitstop(incomingMove.damage) > 0 || incomingMove.moveType == MoveType.Unique)
+            {
+                effectTimer.FreezeTimeForDuration(ScaleHitstop(incomingMove.damage), () =>
+                {
+                    if (incomingMove.knockback > 0)
+                    {
+                        hitPlayer.Knockback(incomingMove.knockback);
+                    }
+                });
+                if (ScaleHitstop(incomingMove.damage) > 0)
+                {
+                    ObjectShaker shaker = hitPlayer.GetComponent<ObjectShaker>();
+                    shaker.enabled = true;
+                    shaker.OnShakingEnded += (x) =>
+                    {
+                        x.enabled = false;
+                    };
+                }
+                else if (incomingMove.moveType == MoveType.Unique)
+                {
+                    if (incomingMove.knockback > 0)
+                    {
+                        hitPlayer.Knockback(incomingMove.knockback);
+                    }
+                }
+            }
+
+        }
+
+        if (incomingMove.moveType == MoveType.Unique)
+        {
+            PlayParryShake();
+        }
+
+    }
+
+    public void ImpactLines(Transform t)
+    {
+        ParticleSystem lines = Instantiate(impactLines).GetComponent<ParticleSystem>();
+        lines.transform.position = t.position;
+        lines.Play();
+    }
+
+    public void BigRing(Transform t)
+    {
+        ParticleSystem ring = Instantiate(hitEffectRing).GetComponent<ParticleSystem>();
+        ring.transform.position = t.position;
+        ring.Play();
     }
 
     public void ParryReaction(ParryType parryType)

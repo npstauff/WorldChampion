@@ -115,7 +115,7 @@ Material:
     - _ReceiveShadows: 1
     - _RimPower: 3.07
     - _RimStrength: 4
-    - _ShellOffset: 0.4
+    - _ShellOffset: 0.005
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1

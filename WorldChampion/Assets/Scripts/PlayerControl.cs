@@ -34,6 +34,10 @@ public class PlayerControl : MonoBehaviour
         {
             Champion.SetMovement(moveInput);
         }
+        else
+        {
+            Champion.SetMovement(Vector2.zero);
+        }
     }
 
     public void OnFullGuard(InputValue value)
@@ -50,6 +54,11 @@ public class PlayerControl : MonoBehaviour
                 Champion.ExitFullGuard();
             }
         }
+    }
+
+    public void OnPause(InputValue value)
+    {
+        UiManager.I.TogglePaused();
     }
 
     public void OnLight(InputValue value)

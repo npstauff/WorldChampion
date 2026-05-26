@@ -49,5 +49,9 @@ public class ChampionBaseEditor : Editor
         {
             champion.Invert();
         }
+        if (GUILayout.Button("Debug Reset"))
+        {
+            champion.DebugReset();
+        }
     }
 }

@@ -1,0 +1,12 @@
+{
+    "asset": "d19cba9f6e369e54da9df70c54ac7f74",
+    "fileName": "019e6027-4ba7-78b5-975b-149c35ece2a9_Preview.png",
+    "prompt": "wireframe material like a robot or ai comptuer",
+    "negativePrompt": "",
+    "model": "gemini-3.1-flash-texture",
+    "modelName": "Gemini 3.1 Nano Banana 2",
+    "customSeed": 1861822405,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation"
+}

@@ -9,4 +9,5 @@ public class FullGuard : ScriptableObject
 
     public float staminaEntryCost = 15f;
     public float staminaDrainSpeed = 1f;
+    public AnimationClip clip;
 }

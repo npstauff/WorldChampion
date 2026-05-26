@@ -1,0 +1,23 @@
+{
+    "asset": "710c3a0bb19cac7428b929eb61c1b831",
+    "fileName": "019e6036-ac5b-7683-966b-7f52da8576ca.glb",
+    "prompt": "Bavarian strongman with lederhosen, white shirt, brown mustache, matching the colors and design of the reference image",
+    "negativePrompt": "",
+    "model": "model3d-tripo3-texturing",
+    "modelName": "Tripo 3.0 Texturing",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Texturing",
+    "promptImageReferenceGuid": "7650ef6e2576da840ab495123a0df060",
+    "modelReferenceGuid": "710c3a0bb19cac7428b929eb61c1b831",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

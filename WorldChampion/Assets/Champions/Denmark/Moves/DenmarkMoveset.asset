@@ -15,5 +15,5 @@ MonoBehaviour:
   openers:
   - {fileID: 11400000, guid: 18aa488e77a6ac64b82355b7629848c0, type: 2}
   - {fileID: 11400000, guid: 76d3605f564b9e348a69c6f5292501c9, type: 2}
-  parryCounter: {fileID: 11400000, guid: af39090c9de02424abf1e144d0d1cdcc, type: 2}
-  dodgeCounter: {fileID: 11400000, guid: af39090c9de02424abf1e144d0d1cdcc, type: 2}
+  parryCounter: {fileID: 11400000, guid: 6a953204c83a88044b9cf6855620b11b, type: 2}
+  dodgeCounter: {fileID: 11400000, guid: 18aa488e77a6ac64b82355b7629848c0, type: 2}

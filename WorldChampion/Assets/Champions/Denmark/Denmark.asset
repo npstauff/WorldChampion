@@ -19,13 +19,13 @@ MonoBehaviour:
   hasFullGuard: 1
   fullGuard: {fileID: 11400000, guid: efa3969cc441a344a84bcf5180ef1b37, type: 2}
   prefab: {fileID: 8476477258712545372, guid: 3a695311d50818f4c9ecb17c68e233c8, type: 3}
-  hitstunAnimation: {fileID: 7400000, guid: 9430ca8ca70d0164db081d70262f9a6e, type: 2}
-  hitstunAnimationUnique: {fileID: 7400000, guid: 0f327b50699a2c747b5d41409681671c, type: 2}
-  dodgeAnimation: {fileID: 7400000, guid: 48a75511330b5874a9b71e9b7b8ee693, type: 2}
+  hitstunAnimation: {fileID: 7400000, guid: c0a0a4b17a60436438c43b16ddd7e15d, type: 2}
+  hitstunAnimationUnique: {fileID: 7400000, guid: 139b8a0fabcc89845a3a1d0499d426c1, type: 2}
+  dodgeAnimation: {fileID: 7400000, guid: 3e6d251cca87bcd4798b8894d73d4eea, type: 2}
   parryAnimation: {fileID: 7400000, guid: f8e3f82c7d3f6f24998ab607e615cbe4, type: 2}
-  idle: {fileID: 7400000, guid: 03a19554f8edd0345942feca53c30bf9, type: 2}
-  walkCycle: {fileID: 7400000, guid: 3f8fc87859b819f4bbcea72fc39221fc, type: 2}
-  walkSpeed: 1
+  idle: {fileID: 7400000, guid: 8c7de15e734000d4d82561e0a0663590, type: 2}
+  walkCycle: {fileID: 7400000, guid: d242a2ed647617a4eb15f5fc759c7f5c, type: 2}
+  walkSpeed: 2
   health: 130
   stamina: 100
   dodgeLength: 500
@@ -36,8 +36,8 @@ MonoBehaviour:
   perfectParryWindow: 150
   stanceBreakTime: 2500
   hurtClips: []
-  parry: {fileID: 8300000, guid: dc3c3b5241f3f44468e9ad8c22373f01, type: 3}
-  perfectParry: {fileID: 8300000, guid: 9e9b5fa14ebad044e8cf1b365d9da191, type: 3}
-  perfectDodge: {fileID: 8300000, guid: 73f39014bc39897409d99c67cf703ac0, type: 3}
+  parry: {fileID: 0}
+  perfectParry: {fileID: 8300000, guid: 08c5795db827f324c85257afc34f5106, type: 3}
+  perfectDodge: {fileID: 8300000, guid: 14b0188235b1e6044b8126761f51ff4a, type: 3}
   image: {fileID: 21300000, guid: 47d4b23090249374e81335ea5a5a062f, type: 3}
   flag: {fileID: 21300000, guid: 1dae4e56a64a8134393df311caa3f97c, type: 3}

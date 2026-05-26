@@ -16,3 +16,4 @@ MonoBehaviour:
   followUp: {fileID: 11400000, guid: 28601c2adb797ea47a6616aef7a9ba0a, type: 2}
   staminaEntryCost: 15
   staminaDrainSpeed: 40
+  clip: {fileID: 7400000, guid: 8c2b3131d1b2b5b4ca8300d48cdb5751, type: 2}

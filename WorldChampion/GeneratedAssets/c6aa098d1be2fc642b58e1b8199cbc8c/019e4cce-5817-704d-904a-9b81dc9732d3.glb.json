@@ -1,0 +1,23 @@
+{
+    "asset": "c6aa098d1be2fc642b58e1b8199cbc8c",
+    "fileName": "019e4cce-5817-704d-904a-9b81dc9732d3.glb",
+    "prompt": "Muscular German fighter character, traditional Bavarian attire, Lederhosen, green vest, Tyrolean hat, handlebar mustache, stylized game character, full body, head to toe, front-facing neutral pose, PBR textures, high-quality stylized 3D model, matching reference style.",
+    "negativePrompt": "",
+    "model": "model3d-tripo-p1",
+    "modelName": "Tripo P1",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "5775037bebfa48443aacb5be74d97f05",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

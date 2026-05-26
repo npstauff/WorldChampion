@@ -5,6 +5,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
+public enum GameState
+{
+    Starting,
+    Paused,
+    Playing,
+    Over
+}
+
 public class PlayerManager : MonoBehaviour
 {
     public static PlayerManager Instance { get; private set; }
@@ -21,6 +29,13 @@ public class PlayerManager : MonoBehaviour
     public bool doCountdown = true;
 
     public ChampionBase winner, loser;
+
+    public int totalRounds = 3;
+
+    [ReadOnly]
+    public GameState gameState = GameState.Starting;
+
+    public int roundTimeSeconds = 300;
 
     ActionTimer Timer
     {
@@ -47,7 +62,7 @@ public class PlayerManager : MonoBehaviour
     private void Start()
     {
         CrowdManager.Instance.ContinualExcitement(0.9f);
-        if (playersExistOnStart)
+        if (ChampionDataSaver.Instance == null)
         {
             FindPlayers();
         }
@@ -112,7 +127,8 @@ public class PlayerManager : MonoBehaviour
         {
             ChampionData[] pdata = new ChampionData[] { pair.player1.data, pair.player2.data };
             ChampionData[] curdata = new ChampionData[] { players[0].championData, players[1].championData };
-            if (pdata.Contains(curdata[0]) && pdata.Contains(curdata[1]) && doMatchups)
+            bool haveEqual = Enumerable.SequenceEqual(curdata.OrderBy(t => t.championName), pdata.OrderBy(t => t.championName));
+            if (haveEqual && doMatchups)
             {
                 PlayMatchup(pair);
                 return;
@@ -123,6 +139,7 @@ public class PlayerManager : MonoBehaviour
 
     public void ActivatePlayers()
     {
+        gameState = GameState.Playing;
         CrowdManager.Instance.DecayExcitement();
         foreach (var p in players)
         {
@@ -146,17 +163,42 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
-    public void EndMatch(ChampionBase winner, ChampionBase loser)
+    public void EndMatch(ChampionBase winner)
     {
+        gameState = GameState.Over;
         this.winner = winner;
-        this.loser = loser;
+        this.loser = winner.PlayerIndex == 0 ? players[1] : players[0];
         DeactivatePlayers();
         CrowdManager.Instance.ContinualExcitement(1f);
-        Timer.RunTimer(4f, () =>
+        winner.roundsWon++;
+
+        if (winner.roundsWon == totalRounds)
         {
-            UiManager.I.ShowWinScreen();
-        });
+            Timer.RunTimer(4f, () =>
+            {
+                UiManager.I.ShowWinScreen();
+            });
+        }
+        else
+        {
+            Timer.RunTimer(4f, () =>
+            {
+                NewRound();
+            });
+        }
         //UiManager.I.EndMatch(players[0].championData, players[1].championData);
+    }
+
+    public void NewRound()
+    {
+        gameState = GameState.Starting;
+        UiManager.I.elapsedTime = 0;
+        for (int i = 0; i < players.Count; i++)
+        {
+            players[i].transform.position = spawnPoints[i].position;
+            players[i].ResetEndRound();
+            BeginCountdown();
+        }
     }
 
     public void PlayMatchup(Matchup pair)
@@ -165,10 +207,7 @@ public class PlayerManager : MonoBehaviour
         {
             return pair.player1.data == p.championData;
         }).ToList()[0];
-        ChampionBase second = players.Where((p) =>
-        {
-            return pair.player2.data == p.championData;
-        }).ToList()[0];
+        ChampionBase second = players[first.PlayerIndex == 0 ? 1 : 0];
         UiManager.I.matchupView.gameObject.SetActive(true);
         UiManager.I.matchupView.SetDetails(pair, true);
         CameraManager.I.SetTargets(first);

@@ -11,6 +11,7 @@ public class PlayerEffectManager : MonoBehaviour
     public int materialIndex = 1;
 
     public int hyperArmorIndex = 2;
+    public int flashIndex;
 
     public float fadeTime = 0.1f;
 
@@ -22,6 +23,7 @@ public class PlayerEffectManager : MonoBehaviour
     MaterialPropertyBlock mpb;
     MaterialPropertyBlock pMbp;
     MaterialPropertyBlock hMpb;
+    public MaterialPropertyBlock flashPbp;
 
     private static readonly int HeadGlow = Shader.PropertyToID("_HeadGlow");
     private static readonly int ArmGlow = Shader.PropertyToID("_ArmGlow");
@@ -30,9 +32,13 @@ public class PlayerEffectManager : MonoBehaviour
 
     private static readonly int AlphaStrength = Shader.PropertyToID("_AlphaStrength");
 
+    private static readonly int FlashAlpha = Shader.PropertyToID("_Flash_Alpha");
+
     Dictionary<int, int> tweens = new Dictionary<int, int>();
 
     List<Material> normalMaterials = new List<Material>();
+
+    public GameObject[] trails;
 
     bool dead = false;
 
@@ -41,6 +47,33 @@ public class PlayerEffectManager : MonoBehaviour
         mpb = new MaterialPropertyBlock();
         pMbp = new MaterialPropertyBlock();
         hMpb = new MaterialPropertyBlock();
+        flashPbp = new MaterialPropertyBlock();
+    }
+
+    public void ToggleTrail(string trailName, bool on)
+    {
+        foreach (GameObject t in trails)
+        {
+            if (t.name == trailName)
+            {
+                t.GetComponent<LineRenderer>().enabled = on;
+                break;
+            }
+        }
+    }
+
+
+
+    public bool TrailActive(string trailName)
+    {
+        foreach (GameObject t in trails)
+        {
+            if (t.name == trailName)
+            {
+                return t.GetComponent<LineRenderer>().enabled;
+            }
+        }
+        return false;
     }
 
     public void Apply()
@@ -48,6 +81,7 @@ public class PlayerEffectManager : MonoBehaviour
         if (dead) return;
         skinnedMeshRenderer.SetPropertyBlock(mpb, materialIndex);
         skinnedMeshRenderer.SetPropertyBlock(hMpb, hyperArmorIndex);
+        skinnedMeshRenderer.SetPropertyBlock(flashPbp, flashIndex);
         particleRenderer.SetPropertyBlock(pMbp);
     }
 
@@ -60,6 +94,7 @@ public class PlayerEffectManager : MonoBehaviour
 
     public void ReturnToNormalMat()
     {
+        dead = false;
         skinnedMeshRenderer.materials = normalMaterials.ToArray();
         ClearGlow();
     }
@@ -67,16 +102,32 @@ public class PlayerEffectManager : MonoBehaviour
     public void ClearGlow()
     {
         if (dead) return;
-        mpb.Clear();
-        hMpb.Clear();
+        //mpb.Clear();
+        //hMpb.Clear();
         glowParticles.Clear();
         glowParticles.Stop();
 
-        CancelAllTweens();
+        //CancelAllTweens();
         SetProperty(HeadGlow, 0f);
         SetProperty(ArmGlow, 0f);
         SetProperty(LegGlow, 0f);
         FadeHyperArmor(false);
+    }
+
+    public void Flash()
+    {
+        LeanTween.value(0, 1f, 0.1f).setOnUpdate((float x) =>
+        {
+            flashPbp.SetFloat(FlashAlpha, x);
+            Apply();
+        }).setOnComplete(() =>
+        {
+            LeanTween.value(1f, 0f, 0.1f).setOnUpdate((float x) =>
+            {
+                flashPbp.SetFloat(FlashAlpha, x);
+                Apply();
+            });
+        });
     }
 
     public void FadeHyperArmor(bool on)

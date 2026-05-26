@@ -17,23 +17,24 @@ MonoBehaviour:
   moveID: cowards_push
   moveType: 2
   damage: 0
-  timeToComplete: 650
+  timeToComplete: 600
   staminaCost: 10
   knockback: 0.6
   properties: 
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 0
-  hand: 0
+  hand: 1
   hasForwardMovement: 0
   forwardMovement: 0
   chainCondition: 0
   followUpOptions: []
-  hasVoiceline: 0
-  voicelines: []
-  voicelineChance: 0
+  hasVoiceline: 1
+  voicelines:
+  - {fileID: 8300000, guid: 6be65f8ed29d5c84993b4f5d087646df, type: 3}
+  voicelineChance: 1
   windupSFX:
   - {fileID: 8300000, guid: fcaefab43255dd9448e0076f36882cab, type: 3}
   hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
-  animationClip: {fileID: 7400000, guid: f646ffcd737977f4bada9a8bea1dacc1, type: 2}
-  hitFrameStart: 38
+  animationClip: {fileID: 7400000, guid: 35b69f6b8b9acb3409fc7b1b20f0f283, type: 2}
+  hitFrameStart: 40
   _glowEffect: {fileID: 11400000, guid: 1aa190805c8cfba49b84b628a99f5981, type: 2}

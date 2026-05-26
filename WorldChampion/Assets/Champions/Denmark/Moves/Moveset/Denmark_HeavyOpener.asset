@@ -17,13 +17,13 @@ MonoBehaviour:
   moveID: dk_heavy
   moveType: 1
   damage: 19
-  timeToComplete: 750
+  timeToComplete: 700
   staminaCost: 11
   knockback: 0
   properties: 
   hyperArmorActiveFramesStart: 0
   isStanceBreak: 0
-  hand: 0
+  hand: 1
   hasForwardMovement: 0
   forwardMovement: 0
   chainCondition: 0
@@ -37,6 +37,6 @@ MonoBehaviour:
   windupSFX:
   - {fileID: 8300000, guid: fcaefab43255dd9448e0076f36882cab, type: 3}
   hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
-  animationClip: {fileID: 7400000, guid: f646ffcd737977f4bada9a8bea1dacc1, type: 2}
-  hitFrameStart: 38
+  animationClip: {fileID: 7400000, guid: 6c77643fafdb94148820ffd1df5a3a25, type: 2}
+  hitFrameStart: 39
   _glowEffect: {fileID: 0}

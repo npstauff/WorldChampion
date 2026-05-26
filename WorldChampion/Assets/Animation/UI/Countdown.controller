@@ -38,6 +38,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52d1a6e1977296748a005bd9c244becd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  onFinish:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1107 &-1393456156543648786
 AnimatorStateMachine:
   serializedVersion: 6
@@ -55,7 +58,7 @@ AnimatorStateMachine:
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
-  m_AnyStatePosition: {x: 50, y: 20, z: 0}
+  m_AnyStatePosition: {x: 290, y: 100, z: 0}
   m_EntryPosition: {x: 50, y: 120, z: 0}
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}

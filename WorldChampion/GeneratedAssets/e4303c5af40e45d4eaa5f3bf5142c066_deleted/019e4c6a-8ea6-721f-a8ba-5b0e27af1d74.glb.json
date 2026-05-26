@@ -1,0 +1,23 @@
+{
+    "asset": "e4303c5af40e45d4eaa5f3bf5142c066",
+    "fileName": "019e4c6a-8ea6-721f-a8ba-5b0e27af1d74.glb",
+    "prompt": "3D character model of a strong German fighter from the 1800s. Burly muscular physique, thick handlebar mustache. Wearing traditional German clothes: Lederhosen, white shirt, and green vest. Full body, T-pose, neutral expression. Game-ready stylized mesh, high quality PBR textures. Matching the style and character of the reference image.",
+    "negativePrompt": "",
+    "model": "model3d-tripo-p1",
+    "modelName": "Tripo P1",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "5775037bebfa48443aacb5be74d97f05",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

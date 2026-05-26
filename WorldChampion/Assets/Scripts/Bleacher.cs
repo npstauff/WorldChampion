@@ -73,6 +73,7 @@ public class Bleacher : MonoBehaviour
     [Button]
     public void CreatePatrons()
     {
+        DestroyAllPatrons();
         for (int i = 0; i < rows; i++)
         {
             for (int j = 0; j < cols; j++)

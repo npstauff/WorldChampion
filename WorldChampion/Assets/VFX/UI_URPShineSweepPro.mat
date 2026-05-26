@@ -39,7 +39,7 @@ Material:
     - _Intensity: 0.39
     - _Speed: 1.2
     - _SweepFade: 0.16
-    - _WarpStrength: 0.0496
+    - _WarpStrength: 0
     - _WarpWidth: 0.149
     - _Width: 0.124
     m_Colors:

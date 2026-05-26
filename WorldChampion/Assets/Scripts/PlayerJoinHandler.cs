@@ -17,6 +17,7 @@ public class PlayerJoinHandler : MonoBehaviour
     public ChampionData[] champions;
     public FightingScreen fightingScreen;
     public GameObject countdown;
+    public GameObject[] readyShowcases;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -34,6 +35,11 @@ public class PlayerJoinHandler : MonoBehaviour
         if (players.Where(p => p.isReady).Count() == players.Count && players.Count > 1)
         {
             StartCountdown();
+        }
+
+        for (int i = 0; i < readyShowcases.Length; i++)
+        {
+            readyShowcases[i].SetActive(players.Count > i && players[i].isReady);
         }
     }
 

@@ -1,0 +1,28 @@
+{
+    "asset": "5775037bebfa48443aacb5be74d97f05",
+    "fileName": "019e4c68-baf0-7c5a-bce5-2b7fe13354d4.png",
+    "prompt": "Full body character concept of a strong German fighter from the 1800s. Burly, muscular physique, thick handlebar mustache. Wearing traditional German folk clothes: dark leather Lederhosen, white linen shirt with rolled-up sleeves, green wool vest, and an alpine hat with a feather. Front-facing, neutral standing pose, white background. Stylized game art style, vibrant colors.",
+    "negativePrompt": "",
+    "model": "gpt-image-1",
+    "modelName": "GPT Image 1",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

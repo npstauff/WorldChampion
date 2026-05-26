@@ -648,7 +648,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   vlSource: {fileID: 2699704719999399596}
   painEffort: {fileID: 5902407445677271801}
-  data: {fileID: 11400000, guid: af05b1d2417e62941bb8130598ab7856, type: 2}
   minPitch: 0.95
   maxPitch: 1.05
 --- !u!1 &1679180009568703211
@@ -664,6 +663,8 @@ GameObject:
   - component: {fileID: 2964047038470917260}
   - component: {fileID: 4175335630824105165}
   - component: {fileID: 6889930765194754837}
+  - component: {fileID: 2454875701329835736}
+  - component: {fileID: 1338303939878761035}
   - component: {fileID: 7758342694745490203}
   - component: {fileID: 8606503672824135210}
   m_Layer: 6
@@ -740,6 +741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8db2fa334f43af4893c0303e3c7e240, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControl
+  active: 0
 --- !u!114 &4175335630824105165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -758,6 +760,7 @@ MonoBehaviour:
   actionTimer: {fileID: 6889930765194754837}
   staminaRegen: 18
   staminaRegenDelay: 2
+  roundsWon: 0
   currentState: 0
   bufferWindow: 200
   hitMask:
@@ -783,7 +786,11 @@ MonoBehaviour:
   mortal: 1
   invertOnStartup: 0
   knockBackTimeMs: 200
+  numParries: 0
+  numDodges: 0
+  damageTaken: 0
   currentlyInHyperArmor: 0
+  movementLerpSpeed: 1
 --- !u!114 &6889930765194754837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -796,6 +803,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62c09f518f82ff440a5f3204e613eacb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActionTimer
+--- !u!114 &2454875701329835736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679180009568703211}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d72f66df91b41304b92365de92f39380, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FirstGearGames.SmoothCameraShaker.ObjectShaker
+  _removeFromManagerOnDisable: 1
+  _limitMagnitude: 0
+  _positionalMagnitudeLimit: 10
+  _rotationalMagnitudeLimit: 3
+  _shakeOnEnable: {fileID: 11400000, guid: df2bf39d6f67ad14198ec912e36deb67, type: 2}
+--- !u!114 &1338303939878761035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679180009568703211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d4107aad3b3544da23b3f86c3f2d0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FirstGearGames.SmoothCameraShaker.ShakableTransform
+  _shakerType: 1
+  _positionalMultiplier: 1
+  _rotationalMultiplier: 1
+  _requireInView: 0
+  _includeChildren: 0
+  _ignoreSelf: 0
+  _includeInactive: 0
+  _localizeShake: 1
+  _randomizeDirections: 1
 --- !u!65 &7758342694745490203
 BoxCollider:
   m_ObjectHideFlags: 0

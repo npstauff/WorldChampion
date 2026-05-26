@@ -30,12 +30,13 @@ MonoBehaviour:
   followUpOptions:
   - {fileID: 11400000, guid: e9c021d460f302e4e864b3fd610e5d1f, type: 2}
   - {fileID: 11400000, guid: 559c2b08a213fb04d8389b2583d644a4, type: 2}
-  hasVoiceline: 0
-  voicelines: []
-  voicelineChance: 0
+  hasVoiceline: 1
+  voicelines:
+  - {fileID: 8300000, guid: 846b1f564d303b74184252baa4ae2cae, type: 3}
+  voicelineChance: 0.3
   windupSFX:
   - {fileID: 8300000, guid: fcaefab43255dd9448e0076f36882cab, type: 3}
   hitSFX: {fileID: 11400000, guid: 65b770eec997dc04cbc205c9d6a952e3, type: 2}
-  animationClip: {fileID: 7400000, guid: f646ffcd737977f4bada9a8bea1dacc1, type: 2}
+  animationClip: {fileID: 7400000, guid: 5b631a3ed00c1884ca9394ca1a13374e, type: 2}
   hitFrameStart: 38
   _glowEffect: {fileID: 0}

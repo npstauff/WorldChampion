@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2252505520375813361, guid: 05a123c2899528c4c86bc161e84d8410, type: 3}
+      propertyPath: trails.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4895734022011624350, guid: 05a123c2899528c4c86bc161e84d8410, type: 3}
       propertyPath: m_Controller
       value: 

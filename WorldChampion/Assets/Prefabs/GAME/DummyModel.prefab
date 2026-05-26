@@ -6500,10 +6500,12 @@ MonoBehaviour:
   deathGlow: {fileID: 2100000, guid: 0aae5deb2de22d6419b86735bcc6f6d6, type: 2}
   materialIndex: 1
   hyperArmorIndex: 2
-  fadeTime: 0.1
+  flashIndex: 3
+  fadeTime: 0.23
   hyperArmorFlashTime: 0.1
   hyperArmorAlpha: 0.4
   hyperArmorPulseMultiplier: 2
+  trails: []
 --- !u!82 &6634453545111664855
 AudioSource:
   m_ObjectHideFlags: 0
@@ -6680,6 +6682,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 0c9b39acfa31cf741822f4b6e86c164e, type: 2}
   - {fileID: 2100000, guid: a39882850d9680945a9c600ff4071e18, type: 2}
   - {fileID: 2100000, guid: ccd5b77f0ffd7104f9cf3872dd321d6b, type: 2}
+  - {fileID: 2100000, guid: caac1de696f44c94982997f20a7a9915, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
