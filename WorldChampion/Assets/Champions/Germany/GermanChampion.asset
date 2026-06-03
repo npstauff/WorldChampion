@@ -16,6 +16,8 @@ MonoBehaviour:
   championDescription: So germany wow
   championClass: 2
   moveset: {fileID: 11400000, guid: ca905126dbfc76a4b893800fd1b22ec0, type: 2}
+  hasFullGuard: 0
+  fullGuard: {fileID: 0}
   prefab: {fileID: 2143702648382652113, guid: e9288f15f17ab2d4dbea82407e8c0720, type: 3}
   hitstunAnimation: {fileID: 7400000, guid: ff7fb735a69415041a908ad7ab9bc00e, type: 2}
   hitstunAnimationUnique: {fileID: 7400000, guid: 0f327b50699a2c747b5d41409681671c, type: 2}
@@ -40,5 +42,5 @@ MonoBehaviour:
   parry: {fileID: 8300000, guid: dc3c3b5241f3f44468e9ad8c22373f01, type: 3}
   perfectParry: {fileID: 8300000, guid: 9e9b5fa14ebad044e8cf1b365d9da191, type: 3}
   perfectDodge: {fileID: 8300000, guid: 73f39014bc39897409d99c67cf703ac0, type: 3}
-  image: {fileID: 21300000, guid: d44de4b838610b54e88f33b39bcefbd2, type: 3}
+  image: {fileID: 21300000, guid: b6f2f33cbb4a0ed42a3a3ef2d895f78a, type: 3}
   flag: {fileID: 21300000, guid: 6e22c0989b3790f4fb09b36dc1b5fbe6, type: 3}

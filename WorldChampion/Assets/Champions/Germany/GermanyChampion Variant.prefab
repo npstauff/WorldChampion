@@ -150,6 +150,38 @@ PrefabInstance:
       propertyPath: m_Name
       value: PolishedGermanyModel Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 5012574914388182974, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5012574914388182974, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5012574914388182974, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5017670560125087423, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7676656660761200464, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8156294303433048520, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8156294303433048520, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8156294303433048520, guid: 77deaaf46b740714e9c3c315d132a77f, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

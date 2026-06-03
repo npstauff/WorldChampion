@@ -1,0 +1,12 @@
+{
+    "asset": "6fc0bddb870ce1c47a14dbad7138b9a7",
+    "fileName": "019e89a4-5430-7749-ba4c-050add7e2db4.pose.json",
+    "prompt": "A heavy opening punch for a professional fighter, realistic weight and momentum, fluid movement, no jerkiness, high quality motion.",
+    "negativePrompt": "",
+    "model": "unity-text-to-motion",
+    "modelName": "Text to Motion",
+    "customSeed": 23356609,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "isTrimmed": false
+}

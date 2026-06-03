@@ -4,8 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum BasicAIBehavior
+public enum AIBehavior
 {
+    Full,
     Attack,
     Parry,
     Dodge
@@ -33,6 +34,8 @@ public class ComputerControllerChampion : MonoBehaviour
 {
     ChampionBase champion;
     public bool isActive = true;
+
+    public AIBehavior behavior = AIBehavior.Full;
 
     [ReadOnly]
     public MoveType bestMoveOption;
@@ -73,31 +76,55 @@ public class ComputerControllerChampion : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        MakeGeneralDescision();
-        if (descision == DescisionState.Retreat || champion.currentState == ChampionState.Idle)
+        if (!isActive)
         {
-            currentRisk -= Time.deltaTime;
-        }
-
-        if (descision != DescisionState.Approach && descision != DescisionState.Retreat)
-        {
+            descision = DescisionState.None;
             champion.SetMovement(Vector2.zero);
-        }
 
-        switch (descision)
+        }
+        else if (behavior == AIBehavior.Full)
         {
-            case DescisionState.Approach:
-                champion.SetMovement(champion.IsInverted ? Vector2.left : Vector2.right);
-                break;
-            case DescisionState.Retreat:
-                champion.SetMovement(champion.IsInverted ? Vector2.right : Vector2.left);
-                break;
-            case DescisionState.Attack:
-                champion.OnMovePerformed(bestMoveOption); break;
-            case DescisionState.Parry:
-                DoParry(Opponent); break;
-            case DescisionState.Dodge:
-                Dodge(Opponent); break;
+            MakeGeneralDescision();
+            if (descision == DescisionState.Retreat || champion.currentState == ChampionState.Idle)
+            {
+                currentRisk -= Time.deltaTime;
+            }
+
+            if (descision != DescisionState.Approach && descision != DescisionState.Retreat)
+            {
+                champion.SetMovement(Vector2.zero);
+            }
+
+            switch (descision)
+            {
+                case DescisionState.Approach:
+                    champion.SetMovement(champion.IsInverted ? Vector2.left : Vector2.right);
+                    break;
+                case DescisionState.Retreat:
+                    champion.SetMovement(champion.IsInverted ? Vector2.right : Vector2.left);
+                    break;
+                case DescisionState.Attack:
+                    champion.OnMovePerformed(bestMoveOption); break;
+                case DescisionState.Parry:
+                    DoParry(Opponent); break;
+                case DescisionState.Dodge:
+                    Dodge(Opponent); break;
+            }
+        }
+        else
+        {
+            if (champion.Opponent(out ChampionBase opp))
+            {
+                switch (behavior)
+                {
+                    case AIBehavior.Dodge:
+                        Dodge(opp);
+                        break;
+                    case AIBehavior.Parry:
+                        DoParry(opp);
+                        break;
+                }
+            }
         }
     }
 

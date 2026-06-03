@@ -769,7 +769,7 @@ MonoBehaviour:
   attackPoint: {fileID: 5065222393531149193}
   range: 0.65
   closestWalkingDistanceComparedToRange: 0.9
-  model: {fileID: 9051367929412162398}
+  modelContainer: {fileID: 9051367929412162398}
   modelPrefab: {fileID: 6474562846439939815, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
   stanceBreakIcon: {fileID: 5812548205353879337}
   center: {fileID: 8962277709538019510}

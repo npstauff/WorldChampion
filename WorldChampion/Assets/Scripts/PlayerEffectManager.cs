@@ -42,6 +42,9 @@ public class PlayerEffectManager : MonoBehaviour
 
     bool dead = false;
 
+    public AudioClip whoosh;
+    public AudioSource audioSource;
+
     private void Awake()
     {
         mpb = new MaterialPropertyBlock();
@@ -204,6 +207,7 @@ public class PlayerEffectManager : MonoBehaviour
     {
         if (head > 0f || arm > 0f || leg > 0f)
         {
+            audioSource.PlayOneShot(whoosh, 0.65f);
             mpb.SetColor(GlowColor, glowColor);
             pMbp.SetColor(GlowColor, glowColor);
             Apply();

@@ -1,3 +1,4 @@
+using NaughtyAttributes;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -65,6 +66,8 @@ public class MoveData : ScriptableObject
     public int hitFrameStart;
 
     public Glow _glowEffect;
+    [ShowIf("moveType", MoveType.Unique)]
+    public bool canBeCanceled;
 
     public Glow GlowEffect
     {

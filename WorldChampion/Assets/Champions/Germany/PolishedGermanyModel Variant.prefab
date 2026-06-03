@@ -1676,6 +1676,34 @@ PrefabInstance:
       propertyPath: m_Avatar
       value: 
       objectReference: {fileID: 9000000, guid: 710c3a0bb19cac7428b929eb61c1b831, type: 3}
+    - target: {fileID: 1319964932959668088, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1319964932959668088, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1319964932959668088, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1324924179326971513, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2806218910335467790, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2806218910335467790, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2806218910335467790, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2890794938181446453, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
       propertyPath: hitEffectLeft
       value: 
@@ -1700,6 +1728,10 @@ PrefabInstance:
       propertyPath: ShapeModule.m_SkinnedMeshRenderer
       value: 
       objectReference: {fileID: 5703797357745330820}
+    - target: {fileID: 4416269542756583318, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5540254898109757910, guid: c4311469a58a83443b3d16a58a98d1ba, type: 3}
       propertyPath: trails.Array.size
       value: 1

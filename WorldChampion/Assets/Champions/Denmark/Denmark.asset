@@ -39,5 +39,5 @@ MonoBehaviour:
   parry: {fileID: 0}
   perfectParry: {fileID: 8300000, guid: 08c5795db827f324c85257afc34f5106, type: 3}
   perfectDodge: {fileID: 8300000, guid: 14b0188235b1e6044b8126761f51ff4a, type: 3}
-  image: {fileID: 21300000, guid: 47d4b23090249374e81335ea5a5a062f, type: 3}
+  image: {fileID: 21300000, guid: f1ba5f7c876402e4b9006571abea1cc2, type: 3}
   flag: {fileID: 21300000, guid: 1dae4e56a64a8134393df311caa3f97c, type: 3}

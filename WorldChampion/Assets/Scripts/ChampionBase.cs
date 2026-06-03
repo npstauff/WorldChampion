@@ -114,7 +114,7 @@ public abstract class ChampionBase : MonoBehaviour
     [Header("State")]
     [HideInInspector]
     public ChampionState currentState = ChampionState.Idle;
-    public int bufferWindow = 200; // The time after performing a move during which you can buffer the next move, in milliseconds
+    public int bufferWindow = 200; // The time before the move ends during which you can buffer the next move, in milliseconds
     public LayerMask hitMask;
 
     [Header("References")]
@@ -123,7 +123,7 @@ public abstract class ChampionBase : MonoBehaviour
 
     [Range(0f, 1f)]
     public float closestWalkingDistanceComparedToRange = 0.9f;
-    public GameObject model;
+    public GameObject modelContainer;
     public GameObject modelPrefab;
     private Animator modelAnimator
     {
@@ -149,11 +149,11 @@ public abstract class ChampionBase : MonoBehaviour
         {
             if (_modelReferencer == null)
             {
-                if (model.transform.childCount > 0)
+                if (modelContainer.transform.childCount > 0)
                 {
-                    Destroy(model.transform.GetChild(0).gameObject);
+                    Destroy(modelContainer.transform.GetChild(0).gameObject);
                 }
-                GameObject modelPref = Instantiate(modelPrefab, model.transform);
+                GameObject modelPref = Instantiate(modelPrefab, modelContainer.transform);
                 modelPref.transform.localPosition = Vector3.zero;
                 _modelReferencer = modelPref.GetComponent<ChampionModelReferencer>();
             }
@@ -177,6 +177,8 @@ public abstract class ChampionBase : MonoBehaviour
 
     bool hasBeenParried = false;
     ParryType parryWindow = ParryType.None;
+
+    bool feinting = false;
 
     bool inKnockback;
     float knockBackDistance;
@@ -213,6 +215,29 @@ public abstract class ChampionBase : MonoBehaviour
         get
         {
             return isOutOfStamina;
+        }
+    }
+
+    public bool IsAttacking
+    {
+        get
+        {
+            return currentState == ChampionState.Attacking;
+        }
+    }
+
+    public bool CanFeint
+    {
+        get
+        {
+            if (IsAttacking && CurrentMove != null && CurrentMove.moveType != MoveType.Light && !currentMoveCompleted && timeSinceLastAttack < FeintWindow)
+            {
+                if (CurrentMove.moveType == MoveType.Heavy || CurrentMove.canBeCanceled)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -285,6 +310,25 @@ public abstract class ChampionBase : MonoBehaviour
         }
     }
 
+    public float FeintWindow
+    {
+        get
+        {
+            return 0.3f;
+        }
+    }
+
+    /// <summary>
+    /// The point before the attack lands that the move is canceled
+    /// </summary>
+    public int FeintCancelPoint
+    {
+        get
+        {
+            return 300;
+        }
+    }
+
     MoveData bufferedMove;
 
     bool canChainInCurrentRecovery = false;
@@ -323,7 +367,7 @@ public abstract class ChampionBase : MonoBehaviour
     public void Invert()
     {
         inverted = !inverted;
-        model.transform.RotateAround(transform.position, Vector3.up, 180);
+        modelContainer.transform.RotateAround(transform.position, Vector3.up, 180);
     }
 
     public void SetModelReferencer()
@@ -473,6 +517,24 @@ public abstract class ChampionBase : MonoBehaviour
         {
             SubtractStamina(championData.fullGuard.staminaDrainSpeed * Time.deltaTime);
         }
+
+
+
+        ModelReferencer.debugTimingSlider.gameObject.SetActive(IsAttacking);
+        ModelReferencer.parryDebugTimingSlider.gameObject.SetActive(IsAttacking);
+        ModelReferencer.perfectParryDebugTimingSlider.gameObject.SetActive(IsAttacking);
+
+        if (IsAttacking && !hasBeenParried)
+        {
+            float percentDone = (timeSinceLastAttack * 1000) / CurrentMove.timeToComplete;
+            float parryPoint = (float)(CurrentMove.timeToComplete - championData.parryWindow) / CurrentMove.timeToComplete;
+            float perfectParryPoint = (float)(CurrentMove.timeToComplete - championData.perfectParryWindow) / CurrentMove.timeToComplete;
+
+            ModelReferencer.debugTimingSlider.value = percentDone;
+            ModelReferencer.parryDebugTimingSlider.value = parryPoint;
+            ModelReferencer.perfectParryDebugTimingSlider.value = perfectParryPoint;
+        }
+
     }
 
     public void OnMovePerformed(MoveType type)
@@ -549,6 +611,10 @@ public abstract class ChampionBase : MonoBehaviour
                 bufferedMove = Instantiate(move);
             }
         }
+        if (feinting)
+        {
+            TryCancelMove();
+        }
     }
 
     public void PlayMoveVoiceline()
@@ -601,6 +667,12 @@ public abstract class ChampionBase : MonoBehaviour
             currentlyInHyperArmor = true;
             playerGlowManager.FadeHyperArmor(true);
         }
+    }
+
+    public void DeactivateHyperArmor()
+    {
+        currentlyInHyperArmor = false;
+        playerGlowManager.FadeHyperArmor(false);
     }
 
     public void PrepareToParry(ParryType p)
@@ -1024,7 +1096,7 @@ public abstract class ChampionBase : MonoBehaviour
         {
             if (opponent.CurrentMove.moveType == MoveType.Unique
                 || incoming.moveType == MoveType.Unique
-                || incoming.moveType != opponent.CurrentMove.moveType)
+                || incoming.moveType != opponent.CurrentMove.moveType || opponent.feinting)
             {
                 return ParryType.None; // You must parry with the same type of move, and unique moves cannot be parried
             }
@@ -1074,7 +1146,7 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void CancelAttackAnimation(float fadeDuration = 0f)
     {
-        modelAnimator.CrossFade("Empty", fadeDuration, 1, 0);
+        modelAnimator.CrossFade("Empty", fadeDuration);
         if (_currentMove != null && _currentMove.HasProperty(MoveProperty.Undodgeable))
         {
             undodgeableEffect.Deactivate();
@@ -1291,5 +1363,38 @@ public abstract class ChampionBase : MonoBehaviour
             Gizmos.color = Color.green;
         }
         Gizmos.DrawWireSphere(attackPoint.position, range);
+    }
+
+    public void TryCancelMove()
+    {
+        feinting = true;
+        //Move cancel
+        if (CanFeint)
+        {
+            if (MSTimeUntilActionCompletes() < FeintCancelPoint)
+            {
+                PerformFeint();
+            }
+            else
+            {
+                actionTimer.RunParallelTimer(MSTimeUntilActionCompletes() - FeintCancelPoint, () =>
+                {
+                    PerformFeint();
+                });
+            }
+        }
+    }
+
+    public void PerformFeint()
+    {
+        if (feinting)
+        {
+            feinting = false;
+            VFXManager.PlayFeintEffect(GetParryEffect(CurrentMove.hand).transform);
+            CancelAttack(0.1f);
+            ResetToIdle();
+            DeactivateHyperArmor();
+            playerGlowManager.ClearGlow();
+        }
     }
 }

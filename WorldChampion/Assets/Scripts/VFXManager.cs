@@ -31,6 +31,9 @@ public class VFXManager : MonoBehaviour
     public GameObject hitEffectMax;
     public GameObject impactLines;
 
+    [Header("Feint Effect")]
+    public GameObject feintEffect;
+
     public bool doHitStop;
 
     [ShowIf("doHitStop")]
@@ -94,6 +97,12 @@ public class VFXManager : MonoBehaviour
         int difference = damage - hitStopThreshold;
         int value = difference / hitStopScale;
         return Mathf.Clamp(value * 100, 0, 1000);
+    }
+
+    public void PlayFeintEffect(Transform t)
+    {
+        GameObject feint = Instantiate(feintEffect);
+        feint.transform.position = t.position;
     }
 
     public void PlayHitEffect(Transform t, MoveData incomingMove, ChampionBase hitPlayer)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ChampionModelReferencer : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class ChampionModelReferencer : MonoBehaviour
     public GameObject hitEffectLeft, hitEffectRight;
     public Animator animator;
     public SkinnedMeshRenderer skinnedMeshRenderer;
+    public Slider debugTimingSlider, parryDebugTimingSlider, perfectParryDebugTimingSlider;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

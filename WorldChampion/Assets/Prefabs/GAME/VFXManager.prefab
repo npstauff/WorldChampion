@@ -70,6 +70,7 @@ MonoBehaviour:
   hitEffectRing: {fileID: 1012747879503045220, guid: 2fee616961b3f4841a3fdb5010fc0364, type: 3}
   hitEffectMax: {fileID: 0}
   impactLines: {fileID: 1066453356025299794, guid: 1f8aaa9e3d3562743a51d942cb7787cf, type: 3}
+  feintEffect: {fileID: 6813323818466918481, guid: ff46379759c5b1546ab023b77af74447, type: 3}
   doHitStop: 1
   hitFreezeTimeMS: 200
   hitStopThreshold: 13

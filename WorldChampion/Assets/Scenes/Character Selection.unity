@@ -644,12 +644,24 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 1652.9888
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 1859.6123
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
       propertyPath: m_LocalRotation.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 157.99084
       objectReference: {fileID: 0}
     - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -2561,6 +2573,18 @@ PrefabInstance:
     - target: {fileID: 154195278000304905, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 1646.0581
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 1851.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 376711192188007292, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 154.09
       objectReference: {fileID: 0}
     - target: {fileID: 1184391046274300972, guid: f7ea9847c36633847a82d3bfc5b05d27, type: 3}
       propertyPath: m_AnchorMax.y

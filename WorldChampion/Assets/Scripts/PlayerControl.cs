@@ -40,6 +40,11 @@ public class PlayerControl : MonoBehaviour
         }
     }
 
+    public void OnCancel(InputValue value)
+    {
+        champion.TryCancelMove();
+    }
+
     public void OnFullGuard(InputValue value)
     {
         if (active)
