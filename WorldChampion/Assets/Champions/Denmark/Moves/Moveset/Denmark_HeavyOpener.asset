@@ -31,6 +31,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: af39090c9de02424abf1e144d0d1cdcc, type: 2}
   - {fileID: 11400000, guid: c2577e5a517ab97448c6a7a0f867115d, type: 2}
   - {fileID: 11400000, guid: 6a953204c83a88044b9cf6855620b11b, type: 2}
+  softFeintOptions:
+  - {fileID: 11400000, guid: 6a953204c83a88044b9cf6855620b11b, type: 2}
   hasVoiceline: 0
   voicelines: []
   voicelineChance: 0
@@ -40,3 +42,4 @@ MonoBehaviour:
   animationClip: {fileID: 7400000, guid: 6c77643fafdb94148820ffd1df5a3a25, type: 2}
   hitFrameStart: 39
   _glowEffect: {fileID: 0}
+  canBeCanceled: 0

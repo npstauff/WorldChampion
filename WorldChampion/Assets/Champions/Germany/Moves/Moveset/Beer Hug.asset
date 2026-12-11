@@ -31,12 +31,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7794cd4f7c7f4fc41904a689b7fcbbde, type: 2}
   - {fileID: 11400000, guid: 56126b369dec71441b29793a68fd0657, type: 2}
   - {fileID: 11400000, guid: cdd3db48cb015134d94a228193aff9ad, type: 2}
+  softFeintOptions: []
   hasVoiceline: 1
   voicelines:
   - {fileID: 8300000, guid: a8e4f14023c06b34a9ccda4ae9d0f3af, type: 3}
   voicelineChance: 0.7
   windupSFX: []
-  hitSFX: []
+  hitSFX: {fileID: 0}
   animationClip: {fileID: 7400000, guid: 60aa18184ac5afd418be90abd2805557, type: 2}
   hitFrameStart: 35
   _glowEffect: {fileID: 11400000, guid: b06c978ea7ad53b4cb3390492403d4f5, type: 2}
+  canBeCanceled: 1

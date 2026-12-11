@@ -28,6 +28,8 @@ MonoBehaviour:
   forwardMovement: 0.3
   chainCondition: 1
   followUpOptions: []
+  softFeintOptions:
+  - {fileID: 11400000, guid: 1e02d6a6b28072b40ab44c81fc28acef, type: 2}
   hasVoiceline: 1
   voicelines:
   - {fileID: 8300000, guid: 35c0635d2166e994481bb3c3215ad989, type: 3}
@@ -37,3 +39,4 @@ MonoBehaviour:
   animationClip: {fileID: 7400000, guid: 8be55c629bf01c34a888b5fdca5805f8, type: 2}
   hitFrameStart: 22
   _glowEffect: {fileID: 0}
+  canBeCanceled: 0

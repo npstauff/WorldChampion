@@ -52,6 +52,8 @@ public class MoveData : ScriptableObject
 
     public List<MoveData> followUpOptions = new List<MoveData>();
 
+    public List<MoveData> softFeintOptions = new List<MoveData>();
+
     [Header("Voicelines/Audio")]
     public bool hasVoiceline;
     public List<AudioClip> voicelines = new List<AudioClip>();
@@ -86,6 +88,14 @@ public class MoveData : ScriptableObject
             {
                 _glowEffect = value;
             }
+        }
+    }
+
+    public MoveData Ref
+    {
+        get
+        {
+            return Instantiate(this);
         }
     }
 

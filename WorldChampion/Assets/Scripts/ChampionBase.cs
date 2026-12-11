@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -540,9 +541,18 @@ public abstract class ChampionBase : MonoBehaviour
     public void OnMovePerformed(MoveType type)
     {
         MoveData move = GetMove(type);
+        bool isSoftFeint = false;
+        if (move == null)
+        {
+            if (CurrentMove != null)
+            {
+                move = CurrentMove.softFeintOptions.Find(m => m.moveType == type);
+                isSoftFeint = true;
+            }
+        }
         if (move != null)
         {
-            PerformMove(move);
+            PerformMove(move, isSoftFeint: isSoftFeint);
         }
     }
 
@@ -556,13 +566,14 @@ public abstract class ChampionBase : MonoBehaviour
         PerformMove(move, ParryType.None);
     }
 
-    public void PerformMove(MoveData move, ParryType forcedParryType)
+    public void PerformMove(MoveData move, ParryType forcedParryType = ParryType.None, bool smoothTransition = false, bool isSoftFeint = false)
     {
         if (currentState == ChampionState.Idle || currentState == ChampionState.Recovery)
         {
             ParryType p = forcedParryType == ParryType.None ? CheckForParry(move) : forcedParryType;
             if (p != ParryType.None)
             {
+
                 PrepareToParry(p);
                 return;
             }
@@ -581,7 +592,7 @@ public abstract class ChampionBase : MonoBehaviour
             SubtractStamina(move.staminaCost);
             timeSinceLastAttack = 0;
             playerGlowManager.SetGlow(move.GlowEffect.headGlow, move.GlowEffect.armGlow, move.GlowEffect.legGlow, move.GlowEffect.glowColor);
-            PlayCurrentMoveAnimation();
+            PlayCurrentMoveAnimation(0, smoothTransition);
             audioController.PlayMoveWindup(Instantiate(move));
 
             //modelAnimator.SetBool("Attack", true);
@@ -605,11 +616,16 @@ public abstract class ChampionBase : MonoBehaviour
         }
         else
         {
-
-            if (CanBufferMove)
+            if (CanFeint && !isOutOfStamina && CurrentMove.softFeintOptions.Count > 0 && CurrentMove.softFeintOptions.Select(m => m.moveType).Contains(move.moveType))
+            {
+                MoveData feint = CurrentMove.softFeintOptions.Where(m => m.moveType == move.moveType).ToList()[0];
+                TryCancelMove(true, feint.Ref);
+            }
+            else if (CanBufferMove && !isSoftFeint)
             {
                 bufferedMove = Instantiate(move);
             }
+
         }
         if (feinting)
         {
@@ -751,13 +767,20 @@ public abstract class ChampionBase : MonoBehaviour
         });
     }
 
-    public void PlayCurrentMoveAnimation(float spefTime = 0f)
+    public void PlayCurrentMoveAnimation(float spefTime = 0f, bool smoothTransition = false)
     {
         SetAnimationTimeToMatchTarget(_currentMove.animationClip, _currentMove.timeToComplete, true, _currentMove.hitFrameStart);
 
         _animatorOverrideController[currentAttackClipName] = _currentMove.animationClip;
 
-        modelAnimator.Play("attack", 1, spefTime);
+        if (smoothTransition)
+        {
+            modelAnimator.CrossFade("attack", 0.1f, 1, spefTime);
+        }
+        else
+        {
+            modelAnimator.Play("attack", 1, spefTime);
+        }
     }
 
     public float GetHitTime(MoveData move)
@@ -982,7 +1005,7 @@ public abstract class ChampionBase : MonoBehaviour
 
     public void TakeDamage(MoveData incomingMove)
     {
-
+        modelAnimator.SetBool("StanceBreak", false);
         damageTaken += (int)incomingMove.damage;
         currentHealth -= incomingMove.damage;
         ModelReferencer.effectManager.Flash();
@@ -1365,9 +1388,12 @@ public abstract class ChampionBase : MonoBehaviour
         Gizmos.DrawWireSphere(attackPoint.position, range);
     }
 
-    public void TryCancelMove()
+    public void TryCancelMove(bool doSoftFeint, MoveData softFeint)
     {
-        feinting = true;
+        if (IsAttacking && (timeSinceLastAttack < FeintWindow || bufferedMove != null))
+        {
+            feinting = true;
+        }
         //Move cancel
         if (CanFeint)
         {
@@ -1379,19 +1405,42 @@ public abstract class ChampionBase : MonoBehaviour
             {
                 actionTimer.RunParallelTimer(MSTimeUntilActionCompletes() - FeintCancelPoint, () =>
                 {
-                    PerformFeint();
+                    if (doSoftFeint)
+                    {
+                        PerformSoftFeint(softFeint.Ref);
+                    }
+                    else
+                    {
+                        PerformFeint();
+                    }
                 });
             }
         }
     }
 
-    public void PerformFeint()
+    public void TryCancelMove()
+    {
+        TryCancelMove(false, null);
+    }
+
+    public void PerformSoftFeint(MoveData move)
+    {
+        PerformFeint(false);
+        actionTimer.Cancel();
+        SetAvailableMoves(move);
+        PerformMove(move.Ref, ParryType.None, true);
+    }
+
+    public void PerformFeint(bool cancelAttack = true)
     {
         if (feinting)
         {
             feinting = false;
             VFXManager.PlayFeintEffect(GetParryEffect(CurrentMove.hand).transform);
-            CancelAttack(0.1f);
+
+            if (cancelAttack)
+                CancelAttack(0.1f);
+
             ResetToIdle();
             DeactivateHyperArmor();
             playerGlowManager.ClearGlow();

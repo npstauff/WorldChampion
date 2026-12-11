@@ -102,7 +102,8 @@ public class VFXManager : MonoBehaviour
     public void PlayFeintEffect(Transform t)
     {
         GameObject feint = Instantiate(feintEffect);
-        feint.transform.position = t.position;
+        feint.transform.parent = t;
+        feint.transform.localPosition = Vector3.zero;
     }
 
     public void PlayHitEffect(Transform t, MoveData incomingMove, ChampionBase hitPlayer)

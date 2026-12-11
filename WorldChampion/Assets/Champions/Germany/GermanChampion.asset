@@ -25,7 +25,7 @@ MonoBehaviour:
   parryAnimation: {fileID: 7400000, guid: a00ff2be145edf5448dec3fce8a1f765, type: 2}
   idle: {fileID: 7400000, guid: 6b3fb71400fbca64ca86b8323039cccb, type: 2}
   walkCycle: {fileID: 7400000, guid: e8a85ae1a02522043844492a9d2a6050, type: 2}
-  walkSpeed: 2
+  walkSpeed: 1
   health: 140
   stamina: 100
   dodgeLength: 500
